@@ -1,5 +1,5 @@
 {
-  "title": "Decidability of Equivalence for Three- and Four-Reversal Weighted Pushdown Automata over Effective Fields",
+  "title": "Equivalence of Weighted Pushdown Automata with Bounded Height Reversals",
   "upload_type": "publication",
   "publication_type": "preprint",
   "creators": [
@@ -12,16 +12,17 @@
       "orcid": "0009-0008-3096-1669"
     }
   ],
-  "version": "1.0.0",
+  "version": "1.1.0",
   "publication_date": "2026-12-31",
   "license": "cc-by-4.0",
   "access_right": "open",
-  "description": "Equivalence of weighted pushdown automata with at most three or at most four stack-height reversals is decidable over every effective commutative field, in arbitrary characteristic. Silent transitions are allowed under finite success per word before cancellation. The proof reduces equivalence to testing whether a linear series plus a finite sum of products of two linear series vanishes, with each product summing over every cut of the input. After regular dependencies among the right factors are removed, vanishing forces linear growth of the space spanned by the left-factor rows obtained from prefixes of bounded length. Finite-state suffix weights detect these rows. Families of words with one repeated block then give derivative identities verifiable by linear elimination over a rational function field. The decision procedure terminates without an explicit complexity upper bound.",
+  "description": "First released on 2026-12-31 (v1 DOI: 10.5281/zenodo.25847956). Version 1.0.0 established equivalence decidability for weighted pushdown automata with at most four height reversals; version 1.1.0 extends the decidability theorem uniformly to every finite height-reversal bound k >= 0 over arbitrary effective commutative fields of any characteristic.\n\nWe prove that equivalence of one-way weighted pushdown automata over any effective commutative field is decidable uniformly in the finite bound on stack-height reversals. The algorithm works in every characteristic. We allow silent transitions and require finitely many successful runs on each word before cancellation. A first-return decomposition groups balanced paths by their number of peaks. Each new peak count introduces a linear system whose forcing terms are products of series from lower levels. The input carries no mark identifying the cut between factors, and different cuts can cancel. We prove a zero test for the larger hierarchy obtained by alternating linear grammar systems with closure under sums, products and inversion at a nonzero constant term. Independent variables in the gaps of a word let us recover lower-level presentations from division-ring identities. After eliminating dependencies in a zero relation, the leading coordinates reached by prefixes of length at most n span a space of dimension O(n+1), even when an inverse allows repeated returns to a factor. This bound yields finite families of derivative identities that can be checked one level lower. Searching simultaneously for such a certificate and for a distinguishing word proves termination. We obtain no explicit complexity bound.",
   "keywords": [
     "weighted pushdown automata",
     "equivalence",
-    "height reversals",
-    "formal power series",
-    "linear grammars"
+    "bounded height reversals",
+    "noncommutative formal power series",
+    "linear grammars",
+    "zero testing"
   ]
 }
