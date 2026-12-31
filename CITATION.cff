@@ -1,0 +1,16 @@
+cff-version: "1.2.0"
+message: "Please cite this work using the authors and title below."
+type: software
+title: "Decidability of Equivalence for Three- and Four-Reversal Weighted Pushdown Automata over Effective Fields"
+authors:
+  - family-names: Peng
+    given-names: Qian
+    email: qianpeng@student.unimelb.edu.au
+    orcid: "https://orcid.org/0009-0009-2486-2485"
+  - family-names: Wu
+    given-names: Peiwei
+    orcid: "https://orcid.org/0009-0008-3096-1669"
+version: "1.0.0"
+date-released: "2026-12-31"
+repository-code: "https://github.com/zxcipo753/weighted-pushdown-automata-three-four-reversals-equivalence"
+license: CC-BY-4.0

@@ -1,0 +1,1888 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,hmargin=1.08in,top=1.02in,bottom=1.08in,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{hyperref}
+\hypersetup{
+  hidelinks,
+  pdftitle={Decidability of Equivalence for Three- and Four-Reversal Weighted Pushdown Automata over Effective Fields},
+  pdfauthor={Qian Peng and Peiwei Wu},
+  pdfsubject={Equivalence of weighted pushdown automata and zero testing for products of linear series},
+  pdfkeywords={pushdown automata, weighted grammars, formal power series, equivalence, height reversals},
+  bookmarksnumbered=true
+}
+\urlstyle{same}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\parindent}{1.3em}
+\setlength{\abovedisplayskip}{9pt plus 2pt minus 3pt}
+\setlength{\belowdisplayskip}{9pt plus 2pt minus 3pt}
+\clubpenalty=8500
+\widowpenalty=8500
+\displaywidowpenalty=7000
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\renewcommand{\thetheorem}{\Alph{theorem}}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\im}{im}
+\newcommand{\Alg}{\mathcal A}
+\newcommand{\Div}{\mathbb D}
+\newcommand{\rev}[1]{\overline{#1}}
+\newcommand{\Fp}{\mathbb F}
+\newcommand{\pairs}{\mathcal P}
+\newcommand{\eqn}[1]{\eqref{eq:#1}}
+\makeatletter
+\renewcommand{\@maketitle}{%
+  \begingroup\centering
+    {\LARGE\bfseries
+       \parshape 3 .16\linewidth .68\linewidth
+                   .15\linewidth .70\linewidth
+                   0pt \linewidth
+       \@title\par}
+    \vskip 1.15em
+    {\large\begin{tabular}[t]{c}\@author\end{tabular}\par}
+    \vskip .65em
+    {\normalsize\@date\par}
+  \endgroup
+  \vskip .6em}
+\makeatother
+
+\title{Decidability of Equivalence for Three- and Four-Reversal Weighted Pushdown Automata over Effective Fields}
+\author{Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.} \and Peiwei Wu}
+\date{2026-12-31}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Equivalence of weighted pushdown automata with at most three or at most
+four stack-height reversals is decidable over every effective commutative
+field, in arbitrary characteristic. We allow silent
+transitions and require finitely many successful paths per word before
+cancellation. The central problem is to decide whether a linear series
+plus a finite sum of products of two linear series vanishes. Each product
+sums over every cut of the input, including both end cuts. Even two
+factors of infinite quotient rank can have a linear product. We show
+that after removing regular dependencies among the right factors,
+vanishing forces the span of the left-factor rows obtained by reading
+at most \(n\) letters to have dimension \(O(n+1)\). Finite-state
+weightings of suffixes detect these rows. Linear growth then yields
+finitely many word families with one repeated block, whose derivative
+relations can be verified by linear elimination over a rational function
+field. Searching for such relations and for a distinguishing word proves
+termination without an explicit complexity upper bound. Equivalence
+remains open for general finite reversal bounds \(k\ge5\), where three or more
+peaks can introduce products of three or more linear series and nested
+nonlinear children. Equivalence also remains open for general field-weighted
+or unambiguous context-free grammars.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+Where does the first stack excursion end? Two successful paths on the
+same word can return to the bottom at different input positions. Even
+when each excursion has only one growth phase and one descent, summing
+over those positions can remove all evidence of the boundary.
+
+Consider the letters \(a,b\). Take \(W=b\) or \(b^2\) and form the word series
+\[
+ D=-W(1-W)^{-1},\qquad P=1+aPW,\qquad Q=1+DQa.
+\]
+Here \(1\) denotes the indicator of the empty word. Both equations have
+finite linear presentations. For instance, \(Q=1-WBa\) and \(B=Q+WB\)
+realize the second equation. Taking left quotients of \(P\) and right
+quotients of \(Q\) by \(a^n\) gives \(PW^n\) and \(D^nQ\), respectively.
+Both families are linearly independent by their strictly increasing
+orders. Yet \(WD=W+D\) gives
+\[
+                   PQ=aPQ+PQa+P-aP+Q-Qa-1.
+\]
+This is a linear equation for the product of two factors of infinite
+quotient rank. Requiring the coefficient
+between two nonregular factors to vanish would miss the identity.
+The quotients of \(P\) through length \(n\) still span a space of dimension
+\(O(n+1)\). After the first \(b\) every nonzero quotient is a single
+power of \(b\) of length at most \(2n\). This weaker growth restriction
+is the one we can prove in general.
+
+\subsection{Two decision problems}
+
+Let \(K\) be a commutative field with effective arithmetic and equality.
+Write \(e\) for the empty word over a finite alphabet \(\Sigma\) and
+\(S=K\langle\!\langle\Sigma\rangle\!\rangle\) for the ring of word
+series. For \(f,g\in S\) the product is
+\[
+                  (fg)(w)=\sum_{uv=w} f(u)g(v).
+\]
+Thus both end cuts occur, with a single cut when \(w=e\).
+A \emph{linear series} is given by a finite weighted grammar with at most
+one variable per right side. Each derivation contributes the product
+of its rule weights. We require finitely many successful derivations
+per word before summation. The ring \(R\) of \emph{regular series}
+consists of the series recognized by finite weighted automata.
+
+\begin{theorem}[Unmarked cut]\label{thm:cut}
+Over any effective commutative field, there is a terminating zero test for
+\[
+                      F=Z+XY=Z+\sum_{i=1}^r X_iY_i
+\]
+with arbitrary linear entries, \(X\) a row and \(Y\) a column.
+\end{theorem}
+
+A height reversal is a change of sign in the sequence of nonzero
+stack-height changes. A peak is a change from positive to negative.
+A machine starts with an empty stack, can read silently, and can accept
+with stack symbols left over. Its value at a word is the sum of the
+weights of all successful paths on that word. We impose finite success
+per word before cancellation. Section~\ref{sec:machines} gives the full
+transition and acceptance conventions.
+
+\begin{theorem}[Weighted pushdown equivalence]\label{thm:wpda}
+For each \(k\in\{0,1,2,3,4\}\), equivalence of one-way weighted pushdown
+automata with at most \(k\) height reversals on successful paths is
+decidable over any effective commutative field, in every characteristic.
+The bound may also be enforced by the control.
+\end{theorem}
+
+The cases \(k=3,4\) reduce to Theorem~\ref{thm:cut} even when a long
+sequence of matched pushes and pops surrounds the two excursions.
+Conversely, two successive linear grammars can guess a cut with at most
+three reversals. For a fixed normalized grammar shape the search
+has a computable bound uniform in the field and the weights
+(Corollary~\ref{cor:uniform}). We obtain no explicit complexity
+upper bound. General finite bounds
+\(k\ge5\) allow three or more peaks, hence products of three or more
+linear series and nested nonlinear children. Equivalence for these
+bounds and for general field-weighted or unambiguous context-free
+grammars remains open.
+
+\subsection{The growth assertion}
+
+Write
+\[
+ D_u f(w)=f(uw),\qquad R_v f(w)=f(wv),\qquad
+ D_aD_u=D_{ua},\qquad R_bR_v=R_{bv}.
+\]
+The column \(Y\) is \emph{independent on the left modulo \(R\)} if
+\(LY\in R\) for a row \(L\) over \(R\) implies \(L=0\). After an
+extension to an infinite field we prove
+\begin{equation}\label{eq:growth}
+\begin{gathered}
+ F=0,\qquad Y\text{ independent on the left modulo }R\\
+ \Longrightarrow\quad
+ \dim_K\Span_K\{D_uX:|u|\le n\}=O(n+1).
+\end{gathered}
+\end{equation}
+The dimension counts entire rows, including their regular parts. The
+constant may depend on the presentation.
+
+A single scalar weighting can lose the relevant information. Let \(T\)
+be the indicator of the even palindromes. In \((ab-ba)T\) the sums
+of left quotients over prefixes of any fixed length at least two,
+weighted by commuting per-letter scalars, vanish by pairing \(abv\)
+with \(bav\). The \(ab\) quotient is \(T\). We therefore weight suffixes
+by finite automata with a central parameter and keep the unread word.
+Each such observation has linear growth. The central difficulty is to
+show that finitely many observations detect all relevant rows.
+
+For a row \(q\) in the span in~\eqn{growth}, the equality \(F=0\)
+makes \(qY\) linear. This gives a recursion for \(qR_vY\) with errors
+in a fixed finite-dimensional space. Sections~\ref{sec:poles}--\ref{sec:row}
+show that finite-dimensional observations along every repeated polynomial
+block imply finite dimension for the whole orbit. A shortest nonzero
+coefficient would then contradict independence. Section~\ref{sec:probes}
+uses this fact to establish~\eqn{growth} without choosing a probe of
+prescribed rank.
+
+Sections~\ref{sec:families}--\ref{sec:algorithm} turn growth into finite
+evidence of vanishing. The words acting on the grammar coordinates are
+spanned by finitely many families with one repeated block. A module
+over a one-variable polynomial ring gives recurrences for adjoining a
+letter. The residual linear series can be checked by the elimination of
+Section~\ref{sec:basic}. We search for these data in parallel with a word
+of nonzero coefficient. Neither search needs a cutoff.
+
+\subsection{Related work}
+
+Valiant~\cite{valiant} and Beeri~\cite{beeri} studied equivalence for
+deterministic finite-turn pushdown machines. S\'enizergues~\cite{senizergues}
+settled language equivalence for deterministic pushdown automata without
+a turn bound. Here different successful paths on the same input may
+choose different stack operations, and their weights may cancel.
+With unit weights on unambiguous machines, equality of the resulting
+series specializes to language equivalence.
+
+The formal-series treatment of weighted automata and grammars goes
+back to the theory developed by Salomaa and Soittola~\cite{ss} and
+Kuich and Salomaa~\cite{ks}. Equivalence for restricted classes of
+grammars has a long history, including work of Raz, Kuich and Honkala.
+In particular, Kuich~\cite{kuich} generalizes a method of D.~Raz
+for comparing derivation multiplicities. Forejt, Jan\v{c}ar, Kiefer
+and Worrell~\cite{fjkw} relate language equivalence of probabilistic
+pushdown automata to multiplicity equivalence of grammars and give
+a polynomial-space algorithm in the unary case.
+
+Harju and Karhum\"aki~\cite{hk} studied equivalence for multitape
+finite automata. Balaji et al.~\cite[Section~V]{bcnsw}
+discuss the reduction for a marked middle to multitape multiplicity
+equivalence and obtain results for bounded languages. A marked middle
+identifies the two portions of the word for the comparison. In a
+different setting, Kiefer et al.~\cite{kmoww} use finite-dimensional
+spans of well-matched word matrices for rational-weight visibly
+pushdown automata. In our model the input specifies neither the
+matching nor the boundary.
+
+For unmarked linear grammars the relevant result in
+CFG1~\cite{cfg} is \texttt{checkLinear\_correct}. Given a list
+covering the alphabet, the test accepts two grammars in its linear
+rule format exactly when they generate the same language, provided
+both are unambiguous. This hypothesis makes the derivation counts
+modulo two equal to the language indicators. In our notation the
+linear productions are \(A\to u\) and \(A\to uBv\) for terminal
+words \(u,v\). Splitting terminal strings and contracting unit paths
+as in Section~\ref{sec:basic} gives \(A\to e\mid aB\mid Bb\mid aBb\).
+CFG1's elimination strips a shortest suffix, solves by a right unit and
+checks the derivative equation of the removed variable while retaining
+the original tests. Our multi-counter paper~\cite[Section~10]{multi}
+uses quotient ranks to carry out this elimination over arbitrary
+fields for one-turn stacks.
+
+Eliminating the enclosing linear recursion at two peaks can leave
+a sum of Cauchy products. For background on this operation see
+the discussion in Clemente's LICS~2026 paper. Here each product
+sums over ordered factorizations. For example, \(X_i(a)Y_i(b)\) contributes to
+the coefficient of \(ab\), where it can cancel against
+\(X_i(ab)Y_i(e)\). Theorem~\ref{thm:cut} treats arbitrary finite sums
+of these products with linear factors.
+
+Makarov~\cite{makarov} discusses obstacles to distinguishing
+unambiguous grammars by matrix substitutions. Section~\ref{sec:lift}
+explains why a bound at each matrix size needs an additional argument
+to control word series. Clemente~\cite{clemente} studies weighted
+basic parallel processes and their enumerative interpretation.
+Bostan et al.~\cite{bckn} relate weakly unambiguous Parikh automata
+to holonomic series and unambiguous reversal-bounded counters.
+Our companion papers~\cite{one,multi} address weighted one-counter
+and reversal-bounded multi-counter automata. A stack can remember
+the order of distinct saved symbols throughout a descent. Here the
+order of words is retained in all derivative identities. We give
+self-contained proofs of both decision theorems.
+
+\section{Linear series and effective elimination}\label{sec:basic}
+
+For the decision procedure restrict the original field to the subfield
+generated by the input constants and the prime field. Adjoin one
+transcendental and call the resulting field \(K\) again. It is infinite,
+effective and enumerable by expressions, skipping divisions by zero.
+The original coefficients lie in the subfield, and the extension reflects
+their equality. Larger fields below occur only in existence arguments.
+For an empty alphabet the sole coefficient is tested directly.
+
+\subsection{Finite representations and grammar coordinates}
+
+A representation \((l,M,r_0)\) of dimension \(m\) gives
+\(f(w)=lM_wr_0\), with \(M_{a_1\cdots a_k}=M_{a_1}\cdots M_{a_k}\)
+and \(M_e=I\). Starting from \(l\), close the span of reachable rows
+under right multiplication by each \(M_a\). Zero is equivalent to
+annihilation of that span by \(r_0\). Recording words in breadth-first
+order finds a shortest witness whenever there is one. Conversely, given
+a finite spanning list closed under left derivatives with known
+transition coefficients, take these coefficients as letter matrices and
+empty values as the final column. This gives a representation for every
+specified linear combination of the list.
+
+Write \(\ord f\) for the least length in the support, with
+\(\ord 0=\infty\), and \(\operatorname{rank} f\) for the dimension of the
+left quotient span. A nonzero series of finite rank \(m\) satisfies
+\(\ord f<m\). Indeed the spans through successive lengths grow from
+dimension one until stable, and equality at two consecutive lengths
+implies invariance. The empty functional detects a member of the final
+span. Using a basis in the preceding construction gives a representation
+of dimension \(m\). Fixed left and right quotients change the initial
+and final vectors, respectively, so neither increases rank and all right
+quotients together span a space of dimension at most \(m\).
+
+Left and right quotients commute. Splitting the cut at one letter gives
+\[
+ D_a(fg)=(D_a f)g+f(e)D_a g,\qquad
+ R_b(fg)=f R_b g+(R_b f)g(e).
+\]
+Thus regular sums, products and fixed quotients are effective.
+Ranks are subadditive for both sums and products, since for a product
+one can use the left quotients of \(f\) times \(g\) together with the
+left quotients of \(g\). If \(f(e)\ne0\), factoring out \(f(e)\) and
+using the geometric series gives a two-sided inverse, with
+\[
+            D_a f^{-1}=-f(e)^{-1}(D_a f)f^{-1}.
+\]
+For regular \(f\) the span of \(1\) and its left quotients, multiplied
+on the right by \(f^{-1}\), is invariant. Inversion costs at most one
+extra dimension. A regular matrix with invertible constant matrix also
+has an effective regular inverse. Normalize its constant matrix to \(I\)
+and use successive unit pivots. Each Schur complement again has constant
+matrix \(I\). Equivalently, sum paths of a proper matrix, where
+\emph{proper} means zero constant term.
+
+Delete zero-weight choices and trim grammars to productive rules reachable
+in successful derivations, before combining parallel weights. Productivity
+is computed by marking terminal productions and then productions whose
+variables have all been marked. Reachability in the remaining grammar
+starts from the chosen outputs. A useful cycle of unit productions
+emitting nothing could be repeated arbitrarily often in a successful
+derivation of one word. Finite success excludes such a cycle.
+Split long terminal strings into private steps, emitting left letters
+in order and appending right letters in reverse order of construction.
+Assign the weight to one step. A terminal word may end in an empty
+production. Sum the acyclic unit paths, including the empty path,
+before each nonunit production. The resulting rule types are
+\[
+                      \text{constant},\qquad aH,\qquad Hb,\qquad aHb .
+\]
+Every recursive step increases length. The series are uniquely
+determined and computable by induction on length.
+
+Linear series are closed under finite sums and regular multiplication
+on either side. Generate the regular path before entering the grammar,
+running it backwards from the right for a right multiplier. For a fixed
+quotient, a finite transducer checks and deletes exactly the required
+prefix or suffix and copies the rest. Annotate each variable by entry
+and exit states, choosing compatible intermediate states along the rule.
+For a suffix the transducer guesses its first erased letter and must
+finish exactly at the end of the checked segment. An empty deletion
+requires no change. Each matching word has a unique successful trace,
+so finite success is preserved.
+
+Collect a joint row \(H\) of grammar variables in the form
+\[
+ H=h+HJ+\sum_{a\in\Sigma}aHT_a,\qquad J(e)=0,\qquad S_0=(I-J)^{-1}.
+\]
+Here \(h\) is constant, \(J\) has letter entries or sums thereof,
+and \(T_a\) uses empty and single-letter labels. Multiplying on the
+right by \(S_0\) after moving \(HJ\) to the left gives \(H(e)=h\) and
+\begin{equation}\label{eq:affine}
+ D_a H=b_a+H A_a,\qquad b_a=D_a(hS_0),\qquad A_a=T_aS_0 .
+\end{equation}
+All coefficients are regular. Reversal and transposition give the column
+form \(R_b H=c_b+B_bH\). Iteration expresses every fixed quotient in
+the corresponding coordinates.
+
+One may choose the row \(H\) independent on the right modulo \(R\),
+meaning \(HL\in R\) implies \(L=0\) for a regular column \(L\).
+Indeed, given a dependence with \(L\ne0\), choose a shortest word \(v\)
+occurring in any entry of \(L\). For arbitrary \(f,g\),
+\[
+ R_v(fg)=f(R_v g)+\sum_{\substack{v=xy\\ x\ne e}}(R_x f)g(y).
+\]
+All the shorter coefficients of \(L\) vanish, hence
+\(R_v(HL)=H(R_v L)\). Some entry of \(R_v L\) is a unit.
+Solve for that coordinate and substitute in the remaining equations
+and outputs. This preserves the form of~\eqn{affine} with regular
+coefficients. Each step decreases the number of entries. Reversing
+the construction gives independent columns. These choices establish
+existence and require no test of independence.
+
+\subsection{Elimination with prescribed empty values}\label{sec:elimination}
+
+At two peaks the right coefficients of the variable terms will still be
+regular, but the forcing terms may already contain unmarked products.
+It is useful to isolate exactly which expressions must be inverted.
+
+\begin{proposition}[Affine elimination]\label{prop:affine}
+Consider a row \(H\) with prescribed empty value \(h_0\), equations
+\(D_aH=T_a(H)=b_a+HA_a\) and finitely many tests \(d+HL=0\).
+Suppose the \(A_a,L\) are regular. The simultaneous tests reduce to
+empty-value checks and finitely many zero tests on constants obtained
+from \(b_a,d\) and regular series by sums, scalar combinations, fixed
+quotients and regular right multiplication. In particular zero of a
+linear series is decidable, also over \(K(s)\).
+\end{proposition}
+
+\begin{proof}
+The equations have a unique solution by induction on length. If every
+test column is zero, test the constants. Otherwise select a test with
+\(L\ne0\), choose a shortest word \(v\) in the union of the supports of
+its entries, and put \(Q=R_v L\), \(f=R_v d\). By the same cut calculation
+the selected test implies \(f+HQ=0\). Choose \(p\) with \(Q_p(e)\ne0\).
+For the remaining unknowns \(Y_i\), reconstruct a row \(J'\) by
+\[
+ J'_i=Y_i\ (i\ne p),\qquad
+ J'_p=-\Big(f+\sum_{i\ne p}Y_i Q_i\Big)Q_p^{-1}.
+\]
+Check the prescribed empty value of \(J'_p\) using the inherited empty
+values. Substitute \(J'\) in all original tests and in the nonpivot
+equations \(D_a Y_i=T_a(J')_i\). Add for each letter the test
+\[
+                 D_a f+h_0D_a Q+(b_a+J'A_a)Q=0 .
+\]
+If the original tests hold, differentiation of \(f+HQ=0\) gives these
+additional equations and the nonpivot solution passes the smaller test.
+Conversely \(f+J'Q=0\) identically. Subtracting the added equation
+from its derivative and using the nonpivot equations gives
+\[
+                    (D_a J'_p-T_a(J')_p)Q_p=0.
+\]
+The unit \(Q_p\) recovers the missing equation. Uniqueness and the
+empty check give \(J'=H\). The coefficients of the variables stay
+regular and each pivot removes a variable. Only \(Q_p\) is inverted.
+For~\eqn{affine} the remaining constants are regular, so the reachable
+row test finishes the calculation. All steps apply over an effective
+rational function field as well.
+\end{proof}
+
+\subsection{A division ring for dimension arguments}\label{sec:skew}
+
+Use commuting independent indeterminates \(z_{a,i}\) for \(a\in\Sigma\)
+and \(i\in\mathbb Z\). Let \(\sigma\) shift the second index up by one
+on their rational function field. In the skew Laurent series ring
+\(\Div\) in \(t\), exponents are bounded below and
+\(tc=\sigma(c)t\). Factoring off the leading monomial and using the
+geometric series in positive powers inverts every nonzero element.
+The map \(a\mapsto z_{a,0}t\) embeds \(S\) in \(\Div\), since
+\[
+       a_1\cdots a_k\longmapsto
+       z_{a_1,0}z_{a_2,1}\cdots z_{a_k,k-1}t^k
+\]
+separates all words of fixed length. Positions modulo a period \(d\)
+give another division ring by the same construction, though the map
+from \(S\) can then lose information. We specify the side of scalar
+multiplication whenever we use a dimension over a division ring.
+
+\section{Finite-dimensional evaluations with bounded errors}\label{sec:poles}
+
+We will encounter recursions whose errors range over a fixed
+finite-dimensional space. A bound along each repeated word may depend
+on the starting word. We first show how to obtain a simultaneous bound
+when the coordinates are rational functions of one variable.
+
+In this section and the next, append letters to indices \(v\).
+For a free polynomial \(P=\sum_w p_w w\) put
+\(c_{vP}=\sum_w p_w c_{vw}\), extending both indices linearly when
+needed. For column updates let
+\[
+ B(a_1\cdots a_k)=B_{a_k}\cdots B_{a_1},\qquad
+ B(e)=I,\qquad B(P)=\sum_w p_w B(w).
+\]
+Then \(B(P^n)=B(P)^n\).
+
+\begin{lemma}\label{lem:poles}
+Suppose \(c_v\in K(z)^m\) and
+\begin{equation}\label{eq:errors}
+                    c_{va}=B_a c_v+f_{v,a},
+\end{equation}
+where the matrices are over \(K(z)\) and all errors lie in a fixed
+finite-dimensional \(K\)-space. If for every \(v,w\) the vectors
+\(c_{vw^n}\), \(n\ge0\), span a finite-dimensional \(K\)-space,
+then all \(c_v\) together span a finite-dimensional \(K\)-space.
+\end{lemma}
+
+\begin{proof}
+By~\eqn{errors} only the poles of the initial column, the letter
+matrices and a basis of the error space can occur. Include infinity.
+Fix one of these finitely many places over an algebraic closure \(k\)
+of \(K\), and work in \(E=k((\pi))\), with \(\pi=z-\alpha\) at a
+finite place or \(\pi=1/z\) at infinity. Write \(O=k[[\pi]]\).
+Boundedness means a uniform bound on pole order in every entry.
+
+\paragraph{The unbounded directions.}
+Let \(\Lambda\) be the \(O\)-span of all \(c_v\). There is an \(E\)-subspace
+\(L\subseteq\Lambda\) for which the image of \(\Lambda\) modulo \(L\)
+is bounded. We give the module argument, since \(\Lambda\) need not
+be finitely generated.
+
+First, any bounded \(O\)-submodule is closed. Scale it into \(O^m\).
+Choose a vector with an entry of least valuation among all nonzero
+entries of all vectors of the module. Its selected entry divides every
+other entry, so that vector clears the coordinate in all other vectors.
+Repeating on the remaining coordinates gives, up to a fixed change of
+basis, a direct sum of closed principal ideals and zero coordinates.
+
+An unbounded submodule has a coordinate projecting onto \(E\), since an
+\(O\)-submodule of \(E\) of unbounded pole order contains every element
+of \(E\). If the kernel of the projection in the submodule is unbounded,
+induction on ambient dimension finds a line there. Otherwise write
+\(N\) for the bounded kernel and lift \(\pi^{-n}\) to \(x_n\) for
+each \(n\ge0\). We have
+\[
+                \pi^{n+1}x_{n+1}-\pi^n x_n\in\pi^n N .
+\]
+The scaled vectors are Cauchy. Their limit has projected coordinate
+one, and its difference from \(\pi^j x_j\) belongs to \(\pi^jN\)
+by closedness. For the submodule \(\Lambda\) this puts the limit
+in every \(\pi^j\Lambda\), hence its whole \(E\)-line in \(\Lambda\).
+Quotient by the line and repeat, taking inverse images to obtain \(L\).
+Since a bounded set contains no nonzero vector subspace, \(L\) contains
+every \(E\)-subspace of \(\Lambda\), even of \(\Lambda\) enlarged by
+any bounded module. In particular~\eqn{errors} gives \(B_a L\subseteq L\).
+
+\paragraph{Extension of the valuation.}
+We will use eigenvalues in an algebraic closure of \(E\). To extend
+the valuation, choose there a maximal local subring \((A,\mathfrak m)\)
+dominating \(O\), ordered by domination. Domination means inclusion
+with the maximal ideal contracting to the smaller maximal ideal. Unions
+of chains give upper bounds. If neither \(x\) nor \(x^{-1}\) belongs
+to \(A\) for some nonzero \(x\), both \(\mathfrak m A[x]\) and
+\(\mathfrak m A[x^{-1}]\) must be unit ideals. Otherwise localization
+at a maximal ideal containing the proper ideal enlarges \(A\).
+The second identity writes \(1=\sum_{i=0}^{l}m_i x^{-i}\) with
+\(m_i\in\mathfrak m\). Clearing powers and dividing by the unit
+\(1-m_0\) makes \(x\) integral over \(A\). The first identity is now
+impossible for the nonzero finite module \(A[x]\). Indeed, expressing
+generators in terms of themselves with a matrix of entries in
+\(\mathfrak m\) gives an annihilating determinant congruent to \(1\)
+modulo \(\mathfrak m\). This proves the valuation ring property,
+and domination gives the original valuation ring on \(E\). The value
+of an algebraic element other than zero is a rational multiple of the
+uniformizer value, by comparing two terms of least value in a polynomial
+relation. We may therefore use a nonarchimedean absolute value.
+
+\paragraph{One fixed product.}
+Fix \(B=B(w)\). Iterating~\eqn{errors} through this block gives errors
+bounded independently of \(v\). Over the valued algebraic closure,
+project onto the sum of the generalized eigenspaces of \(B\) with
+eigenvalues of absolute value greater than one. On this sum the
+restriction \(J\) is invertible and \(J^{-n}\) tends to zero. This
+follows from Jordan form since integer binomial coefficients have
+absolute value at most one in every characteristic.
+
+For each fixed \(v\) the hypothesis bounds \(c_{vw^n}\) as \(n\)
+varies, possibly with a bound depending on \(v\). Write \(y_i\) for
+the projection at \(vw^i\) and \(d_i\) for the projected block error.
+Iterating the recursion backwards gives
+\[
+             y_0=J^{-n}y_n-\sum_{i=0}^{n-1}J^{-i-1}d_i .
+\]
+The first term tends to zero for this \(v\). The maximum norm of the
+summands has a bound depending only on the block, by boundedness of
+the inverse powers and of the errors. The ultrametric inequality now
+bounds \(y_0\) uniformly in \(v\). No completeness of the algebraic
+closure is needed. The projection of \(\Lambda\) is bounded and so
+vanishes on \(L\). Consequently all eigenvalues of every product
+restricted to \(L\) have absolute value at most one.
+
+\paragraph{All products at once.}
+We now use the classical nonarchimedean bound for homogeneous
+matrix products with spectral radii at most one. Compare
+Breuillard~\cite[Theorem~7]{breuillard}. The preceding steps are
+needed because the errors in~\eqn{errors} vary with the prefix.
+They identify the invariant space \(L\) on which the spectral
+hypothesis holds. We give the product argument on \(L\) explicitly.
+
+Take a composition flag for the restricted matrix algebra over the
+algebraic closure. On each irreducible diagonal block the span of
+products, including the identity, is the full matrix algebra. Here are
+the details. Its commutant consists of scalars, since the eigenspace
+of a commuting operator is invariant. For independent vectors
+\(x_1,\ldots,x_j\) we claim that the algebra realizes arbitrary
+simultaneous images. The case \(j=1\) is irreducibility. Inductively
+the possible last images with all preceding images zero form an
+invariant space. If it is zero, the last image is a linear function
+of the arbitrary preceding images. Each component map of this function
+commutes with the algebra by composing on the left. Thus all component
+maps are scalar. Applying the formula to the identity contradicts
+independence of the \(x_i\). The invariant space is therefore the whole
+block, proving the claim. Taking a basis for the \(x_i\) proves fullness.
+
+On each block choose a basis consisting of products. The traces of
+any product times these basis elements are bounded, since each result
+is itself a product and its eigenvalues are bounded by one. The trace
+pairing on a full matrix algebra is nondegenerate by testing against
+matrix units, including in positive characteristic. Inverting the
+fixed pairing matrix bounds all diagonal products uniformly.
+An off-diagonal term in a block product uses at most the length of
+the flag in strict changes of block, with a single letter at each
+change and bounded diagonal products between changes. The ultrametric
+inequality bounds their sums as well. Fixed changes of basis preserve
+boundedness.
+
+Finally choose a complement of \(L\) over \(E\). The complementary
+components of \(c_v\) are bounded, so their contributions to the
+recursion on \(L\) are bounded. Iterating from \(c_e\) and using the
+uniform product bound there bounds all \(c_v\). Doing this at every
+possible pole, including infinity, gives a fixed common denominator
+and a bound on numerator degrees. One may take a sufficiently high
+power of the product of the original denominators over \(K\).
+This proves the required finite-dimensionality over \(K\).
+\end{proof}
+
+\section{Lifting boundedness to word series}\label{sec:lift}
+
+At a fixed matrix size, polynomial identities can make a nonzero
+word series invisible. We first fix a polynomial in the update
+matrices and localize with respect to its action. The order of these
+steps matters. The evaluations chosen below must detect a nonzero
+vector even after localization.
+
+\begin{lemma}\label{lem:lift}
+Let~\eqn{errors} hold for columns in \(S^m\), with \(B_a\) over \(S\)
+and errors in a fixed finite-dimensional \(K\)-space of columns.
+Assume the letter matrices, the initial column and a basis of the
+errors have rational evaluations, regular at zero, at every substitution
+\(a\mapsto zM_a\) by matrices of a common size over \(K\). In particular
+regular entries suffice. Suppose that for every word \(v\) and every
+free polynomial \(P\) the columns \(c_{vP^n}\) span a finite-dimensional
+\(K\)-space as \(n\) varies. Then
+\(W=\Span_K\{c_v:v\in\Sigma^*\}\) is finite-dimensional.
+\end{lemma}
+
+\begin{proof}
+Each substitution is well defined in matrices over \(K[[z]]\), since
+length is recorded by the power of \(z\). For regular entries the
+finite path sum uses an inverse with identity constant matrix. Under
+the stated hypotheses,~\eqn{errors} makes every evaluated column
+rational. Stack the columns of its matrix entries and use
+Lemma~\ref{lem:poles} with blocks given by words. Thus each evaluation
+has finite-dimensional image on \(W\) over \(K\). The bound may vary
+with the evaluation.
+
+\paragraph{Localizing a proper operator.}
+Fix \(P\) for which \(B=B(P)\) is proper. We claim
+\begin{equation}\label{eq:proper}
+                         \dim_K B^m W<\infty .
+\end{equation}
+By iterating~\eqn{errors} for the finitely many words of \(P\), the
+errors \(c_{vP}-Bc_v\) lie in the span of finitely many \(h_i\).
+The same relation extends to polynomial indices by linearity. Iteration
+gives \(c_{vP^n}-B^nc_v\in\sum_i K[B]h_i\). A scalar dependence
+among the \(c_{vP^n}\) therefore yields
+\[
+          p_v(B)c_v\in\sum_i K[B]h_i,\qquad 0\ne p_v\in K[y].
+\]
+
+Give \(S^m\) the \(K[y]\)-module structure \(y=B\).
+The submodule \(B^m S^m\) has no polynomial torsion. Indeed the kernels
+of powers of \(B\) stabilize by exponent \(m\) on the right
+\(\Div\)-space \(\Div^m\), since at any equality the kernel chain
+stabilizes and each strict increase raises dimension. Thus no nonzero
+element of the image of \(B^m\) is killed by a power of \(B\).
+For any polynomial with nonzero constant term, its value at \(B\)
+has invertible constant matrix by properness. Factoring a polynomial
+into a power of \(y\) and such a factor proves the assertion.
+
+Localization to \(K(y)\) consequently preserves the elements of
+\(B^m S^m\). In this localization let \(W_B\) be the \(K(y)\)-span
+of \(B^m W\). Applying \(B^m\) to the preceding dependence and dividing
+by \(p_v(y)\) shows that \(W_B\) lies in the span of the \(B^m h_i\).
+In particular \(W_B\) has finite dimension over \(K(y)\).
+
+\paragraph{Evaluations that survive localization.}
+For a substitution of size \(d\), use as target the localization of
+\((K[[z]]^{d\times d})^m\), where \(y\) acts by the evaluated \(B\)
+on blocks. Evaluation respects this action and sends each fraction
+to the corresponding fraction. An element before localization maps
+to zero there precisely when some nonzero scalar polynomial in the
+evaluated operator kills it. We prove joint injectivity on \(W_B\).
+
+Clear scalar polynomial denominators of a nonzero vector in \(W_B\)
+to obtain \(0\ne h\in B^m S^m\). Choose a period \(d\) larger than
+a length witnessing nonvanishing of \(h\). The periodic skew substitution
+of Section~\ref{sec:skew} retains this witness, since its positions
+are distinct. In the periodic division ring the resulting vector is
+still in the image of the \(m\)-th power of the resulting operator.
+Stabilization of kernels shows that no further power kills it.
+
+To realize this substitution with matrices, let \(C\) be the cyclic
+shift with entry one from \(i\) to \(i+1\bmod d\). Represent a coefficient
+\(c\) by \(\operatorname{diag}(\sigma^i(c))_{0\le i<d}\) and \(t\)
+by \(zC\). The skew rule holds, and the representation is faithful
+degree by degree since each \(C^j\) is invertible. A letter now has
+entry \(zz_{a,i}\) from \(i\) to \(i+1\bmod d\). In particular
+\(B^{md}h\) has a nonzero coefficient in this representation.
+The selected coefficient is polynomial in the finitely many position
+variables. Specialize them in the infinite field \(K\) while keeping
+it nonzero. This is possible by successive univariate specialization,
+retaining a nonzero coefficient at each step.
+
+At this size the kernels stabilize by \(md\), column by column over
+\(K((z))\). Since \(B^{md}h\) remains nonzero, no power of the
+specialized operator kills the image of \(h\). Polynomial factors with
+nonzero constant still act invertibly. Thus this image survives
+localization, proving joint injectivity.
+
+On the finite-dimensional \(K(y)\)-space \(W_B\) a finite subfamily
+of the maps is jointly injective, by descending dimension of intersections
+of kernels. In each target the image of \(B^m W\) has finite dimension
+over \(K\) even before localization, by the first paragraph of the
+proof and application of the fixed evaluated \(B^m\). Injectivity now
+gives~\eqn{proper} over \(K\).
+
+\paragraph{The ideal of proper matrices.}
+Take the smallest right \(\Div\)-subspace \(L\) of \(\Div^m\) for
+which the image of \(W\) modulo \(L\) is finite-dimensional over \(K\).
+Two candidates have the same property after intersection, since the
+quotient by their intersection embeds in the sum of the two quotients.
+A candidate of minimum dimension is therefore the smallest one.
+If a right-linear operator sends \(W\) to a finite-dimensional
+\(K\)-space, its kernel is a candidate and the operator kills \(L\).
+By~\eqn{errors},
+\[
+ B_a W\subseteq W+\Span_K\{f_{v,b}:v\in\Sigma^*,\ b\in\Sigma\}.
+\]
+The inverse image of \(L\) under \(B_a\) is consequently a candidate,
+so each \(B_a\) preserves \(L\).
+
+Let \(\mathcal B\) be the unital \(K\)-algebra generated by the \(B_a\).
+Every element is some \(B(P)\). The proper matrices form the two-sided
+ideal \(\mathcal I=\{T\in\mathcal B:T(e)=0\}\), where \(T(e)\)
+is the entrywise empty coefficient. Equation~\eqn{proper} shows that
+every member of \(\mathcal I\) acts nilpotently on \(L\).
+
+We use the division-ring form of Levitzki's theorem on semigroups of
+nilpotent endomorphisms. On a finite-dimensional space, all sufficiently
+long products from such a semigroup vanish. Here \emph{every} element
+of the image ideal acts nilpotently. Checking generators alone would
+not suffice.
+For instance, the matrix units \(u=E_{12}\) and \(v=E_{21}\) both
+square to zero, yet \(uvu=u\ne0\).
+
+Here is the argument for this ideal. If its image on \(L\) is zero
+there is nothing to prove. Otherwise choose in it a nonzero operator
+\(U\) of least positive rank over \(\Div\). Then \(U^2=0\), since a
+nonzero square would have the same rank and \(U\) would map its image
+onto itself. Moreover
+\[
+                        UVU=0
+       \qquad\text{for every element \(V\) of the algebra acting on \(L\)} .
+\]
+Indeed \(UV\) belongs to the two-sided ideal of nilpotent operators
+just identified.
+If \(UVU\ne0\), minimality of rank would give
+\(\im(UVU)=\im U\), making \(UV\) surjective on the nonzero
+space \(\im U\). Thus the right span of \(\im U\) and all its
+algebra translates is invariant, nonzero and contained in \(\ker U\).
+Induct on this proper subspace and its quotient. A product long enough
+to vanish on the quotient maps \(L\) into the subspace, and a further
+product long enough to vanish there kills the result. This proves
+nilpotence for all sufficiently long products in the ideal.
+
+The image algebra on \(L\) is finite-dimensional over \(K\).
+Modulo the image ideal it is a quotient of the algebra of constant
+matrices obtained by empty evaluation. Lift a finite basis of the
+quotient and include the identity among the lifts. Express each letter
+and each product of two lifts as a linear combination of lifts plus
+one of finitely many ideal elements. Expand words and reduce adjacent
+lifts by this rule, decreasing the number of factors at each reduction.
+In every nonzero resulting term the number of ideal factors is bounded
+by nilpotence, even with intervening lifts since the ideal is two-sided.
+With no adjacent lifts there are only finitely many such products.
+
+Finally project~\eqn{errors} onto \(L\) along a fixed complement.
+The complementary components span a finite-dimensional \(K\)-space
+by construction. Their contributions to the projected errors also
+have finite span, since there are finitely many letters. The image
+algebra applied to the initial component and the projected errors
+gives a finite-dimensional space containing all the components in
+\(L\). Together these bounds prove the lemma.
+\end{proof}
+
+\section{Detecting a row from suffixes}\label{sec:row}
+
+For a word \(v\) let \(\rev v\) be its reversal. The observations in
+the next section will give information on \(qR_{\rev v}Y\) for fixed
+\(q\). To use Lemma~\ref{lem:lift} we must first exhibit regular
+coordinates for the evolution in \(v\). This is where linearity of
+the whole product \(qY\) enters.
+
+\begin{proposition}\label{prop:detect}
+Let \(Y\) be a column of linear series independent on the left modulo
+\(R\). Suppose the row \(q\) has linear entries and \(qY\) is linear.
+Set \(E_v=qR_{\rev v}Y\) and extend the index linearly to polynomials.
+If, for every word \(v\) and free polynomial \(P\), the series
+\(E_{vP^n}\) span a finite-dimensional \(K\)-space as \(n\) varies,
+then \(q=0\).
+\end{proposition}
+
+\begin{proof}
+Appending a letter to \(v\) gives
+\begin{equation}\label{eq:orbit}
+                E_{vb}=R_b E_v-(R_b q)Y(\rev v).
+\end{equation}
+The last factor is a column of scalars. Since \(E_e=qY\) is linear,
+every \(E_v\) is linear by induction. Only the finitely many entries
+of the \(R_b q\) occur in the varying error.
+
+Take joint column coordinates \(H\) for \(qY\) and those entries,
+with \(R_b H=B_bH+c_b\) over \(R\), independent on the left modulo
+\(R\) as in Section~\ref{sec:basic}. By~\eqn{orbit} we can write
+\(E_v=L_v H+r_v\) with \(L_v,r_v\) regular. The row \(L_v\) is
+unique and depends \(K\)-linearly on \(E_v\) on their span. We have
+\[
+ R_b(L_v H)=L_v B_b H+L_v c_b+(R_b L_v)H(e),
+ \qquad L_{vb}=L_v B_b+f_{v,b},
+\]
+where the coordinate errors \(f_{v,b}\) lie in a fixed finite-dimensional
+space by~\eqn{orbit}. Reverse each word series and transpose, thereby
+turning the row update into a column update. Uniqueness of coordinates
+passes the polynomial-block hypothesis to the new columns. All their
+coefficients and errors needed for Lemma~\ref{lem:lift} are regular.
+It follows that the \(L_v\) span a finite-dimensional space.
+
+The residual update for \(r_{vb}\) consists of \(R_b r_v\) and regular
+errors of finite span. Indeed these use \(L_v c_b\), \((R_bL_v)H(e)\)
+and the regular remainders of the fixed entries of \(R_b q\) with scalar
+coefficients. All right quotients of a basis of these errors and of
+\(r_e\) have finite span. This also covers an empty coordinate list.
+Thus the \(r_v\), and hence the \(E_v\), have finite span.
+
+Transpose the coefficient array, whose columns are \(E_{\rev t}\).
+Its rows, viewed as series in \(t\), are
+\[
+                     P_w(t)=\sum_{xy=w}q(x)Y(yt).
+\]
+They have finite span too, as one sees by expanding every column on
+a fixed finite basis. Directly from the cuts,
+\[
+                     D_aP_w=P_{wa}-q(wa)Y .
+\]
+For a column \(P_*\) listing a basis chosen among the rows, this gives
+scalar matrices \(M_a,N_a\) with
+\[
+ P_*=P_*(e)+\sum_a a(M_aP_*+N_aY).
+\]
+Multiplication by \((I-\sum_a aM_a)^{-1}\) expresses every \(P_w\)
+as a regular series plus a \emph{proper} regular row times \(Y\).
+If \(q\ne0\), choose a shortest word \(w\) with \(q(w)\ne0\).
+Every cut except \(x=w\) now disappears, so \(P_w=q(w)Y\).
+Subtracting the two expressions gives a regular multiplier with
+nonzero empty row whose product with \(Y\) is regular. This contradicts
+left independence, which is needed here over regular multipliers.
+\end{proof}
+
+\section{Finite-state probes and linear growth}\label{sec:probes}
+
+\subsection{Suffix weights with a central parameter}
+
+Let \(s\) be central. A \emph{probe} consists of letter matrices \(M_a(s)\)
+over \(K(s)\), regular at \(s=0\), with all \(M_a(0)\) strictly upper
+triangular in the same basis. We use the ordered product \(M_v\) and put
+\[
+            V_f=\sum_v M_v(s)R_v f,\qquad
+            r_f=\sum_v M_v(s)f(v).
+\]
+The entries of the weighting matrices commute with word series.
+Only finitely many words contribute to each power of \(s\).
+In a probe of dimension \(d\), a path contributing at order \(n\)
+has at most \(n\) edges of positive order and at most \(d-1\) constant
+edges between successive such edges or at either end.
+
+For linear \(f\), the matrix \(r_f\) is rational in \(s\) and regular
+at zero. Substitute the matrices in a normalized grammar and vectorize
+the matrix unknowns. At zero the recursive operator is nilpotent.
+Each step puts at least one strictly upper triangular letter on the
+left or right, so every sufficiently long product vanishes on one
+side. Inverting the finite linear system gives the claim. More generally
+\(r_{fg}=r_f r_g\) by splitting words at their cuts.
+
+Put \(\mathcal O_s=\{g\in K(s):g\text{ is regular at }0\}\).
+For entries of \(V_f\) take brackets in the quotient
+\[
+       \Div[[s]]\ \big/\!
+       \left\{\sum_{i=1}^l d_i g_i(s):
+             l<\infty,\ d_i\in\Div,\ g_i\in\mathcal O_s\right\}.
+\]
+It is a left \(\Div\)-space and an \(\mathcal O_s\)-module.
+A series has zero class precisely when its coefficients satisfy an
+eventual scalar linear recurrence. In one direction clear denominators.
+In the other, multiplication by a scalar recurrence polynomial with
+nonzero constant leaves a polynomial with coefficients in \(\Div\).
+In particular, the coefficients of a series of zero class span a
+finite-dimensional \(K\)-space, also when they belong to \(S\).
+We apply brackets to matrices entry by entry.
+
+For a product, the suffix may be wholly inside the second factor or
+may include a nonempty end of the first. More precisely,
+\[
+       R_v(fg)=fR_vg+\sum_{\substack{v=pt\\p\ne e}}(R_p f)g(t).
+\]
+Multiplying by \(M_v\), using \(M_{pt}=M_pM_t\), and summing gives
+\begin{equation}\label{eq:probeproduct}
+                 V_{fg}=fV_g+(V_f-fI)r_g.
+\end{equation}
+The subtracted \(fI\) comes from the empty \emph{word index}.
+Nonempty words can also contribute at order zero in \(s\).
+If \(L\) is regular then \([V_L]=0\). For a representation
+\(L(w)=lT_wr_0\), the series \(R_v L\) uses the final column \(T_vr_0\).
+Its weighted sum uses entries of the rational matrix
+\((I-\sum_a M_a\otimes T_a)^{-1}\), regular at zero.
+Thus~\eqn{probeproduct} gives \([V_{fL}]=[V_f]r_L\).
+
+\subsection{Growth under a fixed probe}
+
+For each fixed linear \(H_j\) and each fixed probe,
+\begin{equation}\label{eq:observations}
+   \dim_K\Span_K\{[V_{D_u H_j}]:|u|\le n\}=O(n+1).
+\end{equation}
+Take coordinates~\eqn{affine}. For \(u=a_1\cdots a_k\), the right
+coefficient matrix of \(D_u H\) modulo regular terms is
+\(A_{a_k}\cdots A_{a_1}\), by the letter product rule.
+The evaluation \(L\mapsto r_L\) respects products, using block matrices
+for arrays. Take a common polynomial denominator \(d(s)\) for the
+entries of the evaluated letter matrices. Products of length at most
+\(n\) have common denominator \(d(s)^n\) and numerators of degree
+\(O(n+1)\), after padding to that denominator. Each of the finitely
+many entries therefore ranges over a space of that dimension.
+Now apply~\eqn{probeproduct} to the fixed list of \(H\)-entries
+with these right multipliers. Regular terms disappear. Fixed initial
+regular coefficients introduce only a fixed extra factor, proving
+\eqn{observations} also for any fixed finite list of linear series.
+
+\subsection{Joint detection}
+
+For each probe consider the left \(\Div\)-linear map on rows in
+\(\Div^r\) defined by
+\[
+                   \Omega(q)=\sum_i q_i[V_{Y_i}].
+\]
+Suppose \(Y\) is independent on the left modulo \(R\). Let \(q\)
+be a row of linear series in the intersection of all these kernels,
+and assume \(qY\) is linear. We verify the polynomial-block hypothesis
+of Proposition~\ref{prop:detect}.
+
+For a word \(v\) and a free polynomial \(P\), extend reversal linearly
+and weight suffix words by the coefficients of
+\[
+             \sum_{n\ge0}s^n\,\rev{vP^n}
+                  =\sum_{n\ge0}s^n\,(\rev P)^n\rev v .
+\]
+To construct the automaton, write \(\rev P=c+P_+\) with \(P_+\)
+proper. At a loop state use a private path returning to that state
+for each nonempty word of \(P_+\). Put its coefficient and the factor
+\(s/(1-sc)\) on the first edge. Multiply the initial weight by
+\(1/(1-sc)\) and allow a final path spelling \(\rev v\), with immediate
+acceptance for \(v=e\). This realizes
+\[
+             \frac{1}{1-sc}
+             \left(1-\frac{s}{1-sc}P_+\right)^{-1}\rev v .
+\]
+At \(s=0\) the first edge of every loop vanishes. Topologically
+ordering the remaining acyclic graph makes the constant matrices
+strictly upper triangular. The initial and final weights belong to
+\(\mathcal O_s\), so multiplication by them respects the quotient.
+Applying them to \(\Omega(q)=0\) gives the zero class for the
+series with coefficients exactly \(E_{vP^n}\). Those coefficients
+have finite span for this \(v,P\). The probe may depend on both,
+so no recurrence uniform in \(v\) is assumed. Proposition~\ref{prop:detect}
+now gives \(q=0\).
+
+A finite set of probes suffices for the same intersection of kernels.
+Among finite intersections choose one of least left dimension over
+\(\Div\). Intersecting with any further kernel leaves it unchanged
+since \(\dim_{\Div}\Div^r=r\). We use joint injectivity only on
+the rows just described. We need neither an algorithm to find these
+probes nor a conclusion about injectivity on arbitrary division-ring
+rows.
+
+\begin{proposition}\label{prop:growth}
+The implication~\eqn{growth} holds.
+\end{proposition}
+
+\begin{proof}
+Assume \(Z+XY=0\). Splitting the prefix at the product cut gives,
+for \(q=D_u X\),
+\begin{equation}\label{eq:cutderivative}
+        qY=-D_u Z-\sum_{\substack{u=pt\\t\ne e}}X(p)D_tY .
+\end{equation}
+In particular \(qY\) is linear for every \(q\) in the \(K\)-span of
+these rows. By~\eqn{probeproduct}, for each probe
+\[
+            \Omega(q)=[V_{qY}]-\sum_i[V_{q_i}]r_{Y_i}.
+\]
+Equations~\eqn{observations} and~\eqn{cutderivative} bound the dimension
+of the image of the span through length \(n\) by \(O(n+1)\), since
+every \(t\) in the sum has length at most \(n\). The finitely many
+probes just chosen are jointly injective on this span. Summing their
+bounds proves~\eqn{growth}.
+\end{proof}
+
+\section{Spanning by words with one repeated block}\label{sec:families}
+
+The estimate~\eqn{growth} concerns a growing space of rows. To certify
+zero we need a finite description stable under reading the next letter.
+We first transfer the estimate to an algebra of operators and then
+construct the required relations inside that algebra.
+
+\subsection{From a row to an algebra}
+
+Write the head row \(X=HC+L\), with \(C,L\) regular and \(H\)
+satisfying~\eqn{affine}, independent on the right modulo \(R\).
+In the rest of the proof use the \emph{forward} order
+\(A(a_1\cdots a_k)=A_{a_1}\cdots A_{a_k}\), \(A(e)=I\).
+The reversal of the quotient index gives
+\begin{equation}\label{eq:head}
+               D_{\rev w}X=H A(w)C+L_w,\qquad L_w\in R^{1\times r}.
+\end{equation}
+Under~\eqn{growth} the matrices \(A(w)C\) with \(|w|\le n\)
+span a space of dimension \(O(n+1)\) over \(K\), since uniqueness
+makes coordinate extraction linear on the span of the rows.
+
+Let \(U\) be the right \(\Div\)-span of the columns of all \(A(w)C\).
+It is invariant under each \(A_a\). Let \(\Alg\) be the unital
+\(K\)-algebra generated by their restrictions to \(U\). Choose a finite
+right basis of \(U\) from these columns with word lengths at most \(b\).
+The images of any one basis vector under words of length at most \(n\)
+have span of dimension \(O(n+b+1)\) over \(K\). The images of the
+fixed basis determine the operator. Thus for some \(c\),
+\[
+      \dim_K\Span_K\{A(w)|_U:|w|\le n\}\le c(n+1).
+\]
+If \(U=0\) then \(C=0\), \(X\) is regular and the original test
+is linear. The construction below still works with the single word
+\(e\) spanning the zero algebra.
+
+\subsection{A word argument for linear growth}
+
+For graded algebras of linear growth, Piontkovski~\cite[Proposition~2.1]{piontkovski}
+gives a finite cover of the normal words by families \(p h^n r\),
+crediting Belov, Borisenko and Latyshev, Proposition~2.174b.
+Our growth estimate comes from the full quotient rows in~\eqn{growth}.
+We give the word argument for the resulting filtered algebra and then
+account for torsion when certifying extensions by letters.
+
+Order words first by length and then lexicographically. Keep a word
+as a normal word if its operator lies outside the span of its
+predecessors. These are also the normal words of the associated
+graded algebra. In degree \(j\), passing to the quotient by the span
+of shorter words leaves exactly the test against earlier words of
+length \(j\). Every factor of a kept word is kept, since replacing
+a factor by earlier words gives
+earlier words in any fixed surrounding context. This factorial language
+has at most \(c(n+1)\) words through length \(n\). For some \(m\ge1\)
+there are fewer than \(m\) kept words of length \(m\), as otherwise
+summing the counts gives quadratic growth.
+
+Every doubly infinite string all of whose factors are kept is periodic
+with a period of length at most \(m\). Indeed the numbers of distinct
+factors at successive lengths start at one for length zero and are
+nondecreasing. Equality at consecutive lengths must occur by length
+\(m\). Each shorter factor at this equality then has a unique right
+extension and a unique left extension. Sliding one position acts by
+a permutation on at most \(m\) shorter factors, giving periodicity.
+At length zero the unique extension simply gives a constant string.
+
+Fix \(k>m^2+1\). Every length-\(k\) block with sufficiently long
+contexts on both sides in a kept word occurs in one of these doubly
+infinite strings. For a block with arbitrarily long contexts, successively
+fix the next letters on both sides along subfamilies still having
+arbitrarily long contexts. This gives the required string by factoriality.
+There are finitely many blocks, so the context bound can be common.
+Two consecutive blocks this far from both ends have periodic extensions
+agreeing on at least \(k-1\) aligned positions. That overlap contains
+a full common period, since the product of their periods is at most
+\(m^2\). Hence the extensions coincide.
+
+Outside two bounded ends, every sufficiently long kept word therefore
+follows one of finitely many periodic strings. If there is no such
+string the lengths are bounded. Absorb a partial period into an end,
+allowing the finitely many possible phases. We conclude that finitely
+many families
+\begin{equation}\label{eq:families}
+                         p h^n r,\qquad n\ge0,
+\end{equation}
+together with finitely many individual words span the algebra by their
+images. Extra words in these families cause no problem. The periodic
+parts have \(h\ne e\). Encode an individual word by \(h=e\) and
+include \(e\) itself. In family notation \(r\) denotes a suffix word.
+
+\subsection{Relations for one more letter}
+
+For each pair \((h,r)\) in~\eqn{families} give \(\Alg\) the structure
+of a \(K[y]\)-module by letting \(y\) act by right multiplication by
+\(A(h)|_U\). Then
+\[
+                   \dim_{K(y)}\bigl(\Alg\otimes_{K[y]}K(y)\bigr)<\infty .
+\]
+For a nonempty period \(h\ne e\), the word images span the localization
+over \(K(y)\). If \(j\) of them, of maximum length \(b'\), are independent
+there, adjoining powers of \(h\) through \(N\) gives \(j(N+1)\)
+elements independent over \(K\) in the original algebra. A scalar
+relation would group into a polynomial dependence after localization.
+Consequently
+\[
+                    j(N+1)\le c(b'+N|h|+1).
+\]
+Letting \(N\) tend to infinity bounds \(j\) independently of \(b'\).
+For the singleton encoding \(h=e\), one has \(A(e)=I\), hence
+\((y-1)\Alg=0\) and the localization vanishes directly.
+
+Add finitely many outer words \(p_i\) representing a basis of the
+localization to the existing outer words for this pair. For each letter
+\(a\) and each \(i\), choose \(d,t_j\in K[y]\) with \(d\ne0\) such that
+\begin{equation}\label{eq:relation}
+      A(a p_i)d(A(h))=\sum_j A(p_j)t_j(A(h))\qquad\text{on }U .
+\end{equation}
+Indeed express \(A(ap_i)|_U\) on the localized basis and clear
+denominators. The difference then maps to zero under localization,
+so a further nonzero polynomial annihilates this particular torsion
+element. Multiply the entire relation by that factor. This step also
+applies when the localization is zero. No finite generation over
+\(K[y]\) is required.
+
+For every \(n\), apply~\eqn{relation} to \(A(h)^n A(r)C\).
+For \(0\le n<\deg d\) the matrices \(A(a p_i h^n r)C\) also have
+finite scalar expansions in the full spanning collection~\eqn{families},
+allowing other pairs. Indeed the restricted operators span and the
+columns of \(C\) belong to \(U\). For \(h=e\) take \(d(y)=y-1\)
+and \(t_j=0\) for all \(j\). The initial range \(0\le n<\deg d=1\)
+then requires precisely the tests of \(D_a f_{i,0}\) across the family,
+with \(f_{i,n}\) defined below. This accounts for every singleton.
+
+\section{Finite verification of derivative identities}\label{sec:verify}
+
+Equation~\eqn{relation} was obtained on a space over a division ring.
+A certificate will use only its action on specified columns of word
+series. Cancellation of the head coordinates can still leave a nonzero
+linear remainder. We check that remainder separately.
+
+\subsection{The proposed data}
+
+For soundness a proposed row \(H\) of linear series need only satisfy
+\eqn{affine} and \(X=HC+L\) with regular \(b_a,A_a,C,L\).
+Verify these presentations by Proposition~\ref{prop:affine}, using
+fixed quotients and regular multipliers. Guess finitely many groups of
+families~\eqn{families}, explicitly including one with \(p_i=r=e\)
+so its zeroth index gives \(F\). In a group with fixed \((h,r)\) write
+\[
+                 f_{i,n}=D_{\rev{p_i h^n r}}F .
+\]
+For each \(a,i\) guess polynomials \(d=\sum_k d_k y^k\ne0\) and
+\(t_j=\sum_k t_{jk}y^k\) as in~\eqn{relation}. Require the identities
+\begin{equation}\label{eq:checks}
+ \begin{aligned}
+                   f_{i,n}(e)&=0,\\
+          \sum_k d_k D_a f_{i,n+k}
+                   &=\sum_{j,k}t_{jk}f_{j,n+k}
+ \end{aligned}
+ \qquad(n\ge0).
+\end{equation}
+For each \(0\le n<\deg d\) also guess and verify a finite scalar
+expansion of \(D_a f_{i,n}\) in members of the entire collection.
+These initial expansions may use other groups at specified indices.
+
+For each derivative identity, including the initial expansions, check
+that the corresponding head-coordinate matrices in~\eqn{head} cancel.
+For instance the second line of~\eqn{checks} requires
+\[
+ \sum_k d_k A(a p_i h^{n+k}r)C
+       -\sum_{j,k} t_{jk} A(p_j h^{n+k}r)C=0 .
+\]
+Prepending \(a\) in forward matrix order appends \(a\) to the input
+prefix. These are equalities of regular matrices after application
+to \(C\), so \(U\) need never be specified.
+
+\subsection{Collecting all indices in one parameter}
+
+For words \(u_n\) with fixed ends and one repeated block, the weight
+\[
+                  \lambda(w)=\sum_{\{n\ge0:\,u_n=w\}}s^n
+\]
+is regular over \(K(s)\). Use a path for each fixed end and a loop
+carrying \(s\) on its first edge. An empty block contributes the factor
+\(1/(1-s)\). Fixed shifts \(n\mapsto n+k\) are obtained by including
+\(k\) copies in a fixed end. Appending a letter, taking finite linear
+combinations and using individual words are equally effective.
+A path can leave the loop state for its final segment or finish there
+if that segment is empty. Constant edges are acyclic, as in
+Section~\ref{sec:probes}. All end weights are regular at \(s=0\).
+We use a signed sum of these weights for each identity, so the
+coefficient of \(s^n\) tests one whole relation.
+
+The coordinate sum \(\sum_w\lambda(w)A(\rev w)C\) is regular as a
+word series over \(K(s)\). Reverse the weighting automaton, interchanging
+its end vectors and transposing the letter matrices. In the resulting
+order sum paths using block letter matrices given by the tensor product
+of each scalar transition matrix with \(A_a\). Apply the end weights
+and multiply by \(C\). At \(s=0\) the constant-edge graph is acyclic
+also in reverse. Thus the empty-word matrix of the path-sum denominator
+is invertible over \(K(s)\), since its specialization at zero is
+invertible. The regular zero test decides the coordinate equality.
+
+\subsection{Weighted quotients and the linear remainder}
+
+For a linear series \(J\), the weighted quotient
+\[
+                     D_\lambda J=\sum_w\lambda(w)D_w J
+\]
+is effectively linear over \(K(s)\). Use a transducer which reads
+and erases a weighted initial segment, then copies the rest. It may
+start copying on the first retained letter, or finish in the erasing
+phase, paying the final weight exactly once. Annotate each grammar
+variable by the entry and exit states of the transducer. Erasures can
+create unit productions. Their matrix is nilpotent at \(s=0\).
+Indeed along a chain of unit rules the erased left and right segments
+each follow a path of constant erasing edges, in opposite construction
+orders. The lengths of both paths are bounded, every original recursive
+step emitted a letter and no copied letter can be erased. Sum all these
+unit steps by a matrix inverse over \(K(s)\). The resulting normalized
+linear grammar agrees with the expansion at zero. For regular inputs
+the analogous finite-state construction gives a regular series.
+
+Let \(\lambda(w)=lM_wr_0\). Split the erased segment at the product
+cut to obtain
+\begin{equation}\label{eq:erase}
+ D_\lambda(X_iY_i)=(D_\lambda X_i)Y_i+
+        \sum_j(l\,r_{X_i})_j
+                 \sum_{t\ne e}(M_t r_0)_j D_tY_i .
+\end{equation}
+Indeed the first term takes all cuts at or after the end of the
+erased word. An earlier cut writes that word as \(pt\), \(t\ne e\),
+with weight \(lM_pM_t r_0\) and factor \(X_i(p)\). Summing over \(p\)
+gives \(r_{X_i}=\sum_p M_p X_i(p)\), rational by
+Section~\ref{sec:probes}. The inner sum uses a regular weighting with
+the empty weight removed. It is linear by the transducer construction.
+
+To compute the first term when the coordinate sum is zero, a regular
+presentation of \(D_\lambda X\) is needed. We construct it directly.
+Keep the final column fixed and vary the starting state of the
+weighting automaton. Set
+\[
+      P_j=\sum_w(M_wr_0)_j D_w H,\qquad
+      \lambda_k(w)=(M_wr_0)_k .
+\]
+Separating the first letter, using~\eqn{affine} and
+applying~\eqn{erase} to each product in \(HA_a\) gives
+\begin{equation}\label{eq:weighted}
+        P_j=(r_0)_j H+
+               \sum_{a,k}(M_a)_{jk}\bigl(P_k A_a+G_{ka}\bigr).
+\end{equation}
+Here \(G_{ka}\) consists of \(D_{\lambda_k}b_a\) and the second terms
+of~\eqn{erase} for \(HA_a\). Explicitly its entry at \(u\) is
+\[
+ (D_{\lambda_k}b_a)_u+
+       \sum_{i,j}(r_{H_i})_{kj}
+          \sum_{t\ne e}(M_t r_0)_j D_t(A_a)_{iu}.
+\]
+All these terms are regular.
+
+Concatenate the rows \(P_j\). The system~\eqn{weighted} solves by a
+regular matrix inverse on the right. In the empty-word matrix at
+\(s=0\) the recursive part is strictly block triangular in the state
+index, since all \(M_a(0)\) are simultaneously strictly upper triangular.
+Consequently every solution row has the form
+\[
+             P_j=H C_j+L_j,\qquad
+             C_j=\sum_w(M_w r_0)_j A(\rev w)
+\]
+with \(L_j\) constructed and regular. The formula for \(C_j\) follows
+by taking the first letter of \(w\), which places the corresponding
+\(A_a\) on the right. Now apply~\eqn{erase} once more to \(HC+L\)
+and select the initial row \(l\). The coefficient of \(H\) is exactly
+\(\sum_w\lambda(w)A(\rev w)C\). When it vanishes the remaining
+regular row is the required \(D_\lambda X\). This calculation uses
+no regularity oracle.
+
+It follows from~\eqn{erase} that \(D_\lambda F\) in each derivative
+test is effectively linear once the coordinate sum vanishes. Apply
+Proposition~\ref{prop:affine} over \(K(s)\). For the empty-value tests
+use ordinary matrix evaluation, namely \(l(r_Z+\sum_i r_{X_i}r_{Y_i})r_0\)
+for the appropriate weights. All rational functions used to form the
+formal sums are regular at zero, and their expansions are faithful.
+Thus the summed zero tests are equivalent to every required coefficient
+test. Finite initial expansions can use the same construction or just
+fixed quotients.
+
+\subsection{Soundness and completeness}
+
+\begin{proposition}\label{prop:certificate}
+Acceptance of the finite data implies \(F=0\). If \(F=0\) and the
+growth bound of~\eqn{growth} holds, some such data are accepted.
+\end{proposition}
+
+\begin{proof}
+Let \(\mathcal V\) be the span of all \(f_{i,n}\) over all groups.
+For fixed \(a,i\), put \(m=\deg d\). The initial expansions place
+\(D_a f_{i,n}\) in \(\mathcal V\) for \(n<m\).
+The second line of~\eqn{checks} solves successively for
+\(D_a f_{i,n+m}\) by dividing by the nonzero scalar \(d_m\).
+This also works for \(m=0\). Thus \(\mathcal V\) is invariant under
+all left derivatives. It contains \(F\), and every member has zero
+empty coefficient by the first line of~\eqn{checks}. Evaluating
+\(D_wF\) at \(e\) proves \(F(w)=0\) for every \(w\).
+
+Conversely the growth bound gives the coordinates, groups,
+polynomials and initial matrix expansions of
+Section~\ref{sec:families}. They have the required coordinate
+cancellations by construction. All the actual series identities
+hold since \(F=0\), so these data pass every check.
+\end{proof}
+
+\section{The decision procedure}\label{sec:algorithm}
+
+We first allow a certificate to shorten the tail column \(Y\).
+If \(L Y\in R\) for some nonzero regular row \(L\), choose a shortest
+word \(v\) occurring in any entry of \(L\). The left quotient gives
+\[
+                     D_v(LY)=(D_v L)Y
+\]
+since all shorter coefficients vanish. Some entry of \(D_vL\) is a unit.
+Multiplying on the left by its inverse expresses one \(Y_j\) as a
+regular series plus a regular row times the other entries. In a
+certificate exhibit the regular representations in an identity
+\[
+                     Y_j=L_0+\sum_{i\ne j}L_iY_i .
+\]
+Verify it by the linear zero test. Replace \(Z\) by \(Z+X_jL_0\)
+and \(X_i\) by \(X_i+X_jL_i\) for \(i\ne j\), and delete the
+\(j\)-th pair. All remaining entries are linear. At most \(r\)
+steps are possible, and a choice ending in an independent column
+always exists. No guessed list needs a proof of independence.
+
+\begin{proof}[Proof of Theorem~\ref{thm:cut}]
+Enumerate all finite strings describing proposed reductions, including
+no reduction, and the data of Section~\ref{sec:verify} for the resulting
+expressions. The field chosen in Section~\ref{sec:basic} is enumerable.
+Use normalized grammars for all guessed linear series so every recursive
+step increases length. Thus the search never has to recognize a promise
+of finite success for proposed unrestricted grammars.
+
+For precision, use the following schedule for \(n=0,1,\ldots\).
+\begin{enumerate}
+\item Compute the coefficients of the original \(F\) on all words
+of length \(n\) by grammar recursion and finite cut sums. A nonzero
+coefficient terminates the search with a witness.
+\item Parse string \(n\), skipping malformed data. Check the tail
+substitutions and apply them in order. A failed check discards this
+candidate. If the remaining expression is a lone linear term, apply
+the linear zero test and return its answer.
+\item Check~\eqn{affine}, the head decomposition and the family
+containing \(F\). Check each \(d\ne0\), the coordinate sums,
+\eqn{checks} and all initial expansions. If every required test passes,
+return zero. Otherwise continue to the next index.
+\end{enumerate}
+Every iteration terminates. An accepted certificate proves zero by
+Proposition~\ref{prop:certificate} and the verified substitutions.
+A nonzero series has a witness in the word search. If \(F=0\), take
+a reduction ending in an independent tail list. Either the list is
+empty or Proposition~\ref{prop:growth} gives~\eqn{growth}, so
+Proposition~\ref{prop:certificate} guarantees a successful finite
+description. The enumeration eventually reaches it.
+
+In particular the algorithm requires no computation in the infinite
+skew division rings, no bound on probe size, no decision of independence
+over \(R\), and no test involving arbitrary inverses of linear series.
+\end{proof}
+
+\begin{corollary}[Uniform termination]\label{cor:uniform}
+Fix the alphabet, the normalized rules and the output expression
+of Theorem~\ref{thm:cut}, leaving the scalar weights as parameters.
+From this finite shape one can compute a bound on the last search
+index, uniform over all fields and all values of the parameters.
+In particular this bounds the length of a shortest witness for a
+nonzero input and the size of a sufficient certificate for a zero input
+in a fixed encoding.
+\end{corollary}
+
+\begin{proof}
+To obtain witnesses, defer a negative answer from the linear test
+in step two until the word search finds a nonzero coefficient.
+This can only increase the final index and still gives termination.
+Enumerate strings in length-lexicographic order, writing scalars as
+terms in the input weights, \(0,1\) and the fresh transcendental of
+Section~\ref{sec:basic}. Reject a term if a divisor vanishes.
+The termination proof works over any field given arithmetic and
+equality as primitive operations. Normalization ensures finite success
+for every assignment of weights.
+
+Run the algorithm symbolically, branching on each equality test.
+After clearing the denominators already tested, a test amounts to
+polynomial equalities in the weights over \(\mathbb Z\). Indeed,
+for each formal indeterminate we compare coefficients, branching on
+them one at a time. Record a negative answer to \(f=0\) by adjoining
+the equation \(uf-1=0\) in a fresh variable \(u\).
+Thus a finite branch is impossible over every field exactly when its
+equations generate the unit ideal. For a proper ideal, reduction
+modulo a maximal ideal containing it realizes the branch in a field.
+Impossibility can therefore be recognized by enumerating polynomial
+combinations of the equations until one gives \(1\).
+
+An infinite branch with every finite prefix realizable would give
+a proper ideal even for the union of its equations, since any
+expression for \(1\) uses only finitely many equations. A maximal
+ideal would then give a single field and input on which the search
+never halts. Hence the finitely branching tree of realizable
+computations is finite.
+
+For each depth, simulate that many steps and seek expressions for
+\(1\) for all branches still running. Dovetail these searches over
+the depths. At some depth every unfinished branch is impossible,
+so all the required expressions are eventually found. The largest
+search index reached up to that depth gives the asserted bound.
+\end{proof}
+
+\section{From height reversals to unmarked cuts}\label{sec:machines}
+
+A path with two peaks need not split into two excursions at the
+original bottom. For example its height changes could be \(++-+--\).
+The branching point then sits inside an outer matched pair. We first
+normalize the ends of paths, then eliminate the variables accounting
+for all such enclosing pairs.
+
+\subsection{Machine model and the final growing phase}
+
+A one-way weighted pushdown automaton has finite control, a finite stack
+alphabet and an initially empty stack. Each transition reads one input
+letter or \(e\), inspects the top or emptiness, and pushes one symbol,
+pops one symbol or stays at the same height. A stay may rewrite a
+nonempty top. Underflow is disabled. An explicit replacement of a top
+by several symbols can be split into a rewrite followed by monotone
+unit pushes in bottom-to-top order, using private states and the old
+label and weight exactly once. Initial and final choices carry weights.
+Final choices may inspect the top or emptiness and need not require an
+empty stack. Parallel choices remain distinct.
+
+A successful path reads the entire word and makes a final choice. Its
+weight is the product of the initial, transition and final weights.
+After deleting zero-weight choices, require finitely many successful
+paths per word before summing. Compare two machines by disjoint union,
+negating the initial weights of the second. The difference construction
+also works in characteristic two. One may keep the last nonzero sign
+and a reversal counter in the control, ignoring stays and rejecting an
+excessive reversal, or use the bound as a promise on successful paths.
+The first nonzero sign is positive.
+
+\begin{proposition}\label{prop:last}
+For each \(j\ge1\), bounds \(2j\) and \(2j-1\) give the same series,
+with an effective weight-preserving bijection on successful paths
+in the reduction from the even bound. Bound zero gives regular series.
+\end{proposition}
+
+\begin{proof}
+At reversal \(2j\) the machine must push. Execute that transition's
+input, weight and control actions, storing its new top in finite
+control without altering the physical stack. Simulate subsequent
+stays, rewrites and pushes by updating this stored top, forbid pops,
+and use the simulated top for the final test. No further decrease is
+legal. The simulated stack stays nonempty and its lower data can
+never be observed. Induction over the remaining transitions gives
+a bijection preserving each edge choice. There is no guess of the
+switching time. Paths with fewer reversals never switch, and the
+last physical change before a switch is negative. The physical
+bound is therefore \(2j-1\). The converse inclusion is immediate.
+With bound zero a finite control can track the top from the beginning,
+including an empty indicator. Every regular automaton uses stays only.
+\end{proof}
+
+For an odd physical bound \(2h-1\), cache the physical top in the
+state. A push saves the previous top \(g\), or the empty indicator,
+on the stack and installs the new top. A pop restores the saved top.
+In the simulated final phase keep both physical and simulated caches.
+A final choice enters a private draining state by a silent transition
+carrying that choice's weight. Forced silent pops of unit weight now
+empty the physical stack, and acceptance occurs only at empty.
+This is a unique completion. A last positive physical phase has used
+an even number of reversals, at most \(2h-2\), and the drain adds
+at most one. After a negative phase it adds none. At empty no pop is
+needed. A nonflat drained path begins with a push and ends with a pop
+after deleting stays. It has at most \(h\) peaks. These constructions
+have polynomial size for a fixed bound.
+
+\subsection{Zero, one and two reversals}
+
+Use \(J,U_g,V_g\) for the matrices of stays, pushes saving \(g\) and
+pops restoring \(g\). State indices specify the endpoints and entries
+sum weighted terminal labels, including \(e\). Keep individual choices
+until trimming. A balanced segment starts and ends at the same height
+and never goes below it. The cache makes its behavior independent of
+the untouched lower stack.
+
+Bounds one and two now require only paths with at most one peak.
+For these, with \(B\) the balanced paths and \(C\) those starting with
+a push followed eventually by its matching pop and then only stays,
+the entrywise grammar is
+\[
+               B=I+JB+C,\qquad C=CJ+\sum_g U_g B V_g .
+\]
+The empty path and removal of a leading stay are forced alternatives.
+Otherwise the first step is a push. Remove the trailing stays one
+at a time. The last pop must match that first push, since a return
+and another push would require two reversals. The interior has the
+same one-peak bound. This proves uniqueness in both directions on
+edge sequences, including silent edges. Use the initial-to-drain
+entries at bottom with the prescribed initial weights.
+
+For every useful variable a fixed successful surrounding derivation
+admits all derivations of that variable. Consequently finite success
+passes to each useful variable, and a useful unit cycle is impossible.
+Trim and sum the finite unit paths as in Section~\ref{sec:basic}.
+The grammar is linear, with at most \(2s_0^2\) variables if \(s_0\)
+counts the joint states after the machine constructions. Thus
+Proposition~\ref{prop:affine} decides these bounds.
+
+\paragraph{A witness bound for one peak.}
+The recurrence for \(K_0\) and the resulting one-peak cutoff below
+are those of our multi-counter paper~\cite[Section~10]{multi}.
+We recall the rank argument to distinguish this explicit bound from
+the search at two peaks. Suppose a row has \(q\) variables
+and all coefficients and constants in Proposition~\ref{prop:affine}
+have rank at most \(m\ge1\). A selected pivot has \(|v|\le m-1\).
+If the old tests vanish at lengths strictly below \(m+L\), \(L\ge0\),
+then \(f+HQ\) vanishes through length \(L\). Multiplication by the
+unit inverse cannot decrease order. Hence the reconstructed pivot
+on the old nonpivot row agrees through \(L\), including at \(e\).
+The smaller solution agrees with that row through \(L\) as well.
+Agreement through \(i<L\) gives agreement of the reconstructed row
+through \(i\), and then of the nonpivot equations through \(i+1\).
+The substituted tests vanish below \(L\), as do the additional tests
+by comparison with \(D_a(f+HQ)\).
+
+Every coefficient of the reconstructed pivot, including its constant,
+costs at most \(2m+1\le3m\) in rank. Substitution costs at most \(5m\)
+per coefficient. An added derivative test costs at most
+\(m+qm+q(5m+m)\le8qm\) for \(q\ge1\). These estimates follow from the
+sum, product and inverse bounds in Section~\ref{sec:basic}. For arbitrary
+forcing and test constants the same estimates on the variable
+coefficients still hold. In the all-regular case the sufficient strict
+cutoff satisfies
+\[
+   K_0(0,m)=m,\qquad K_0(q,m)=m+K_0(q-1,8qm),\qquad
+   K_0(q,m)\le m(q+1)8^q q! .
+\]
+The last inequality follows by bounding the \(q+1\) summands in the
+expansion. Tests with zero variable parts use the order bound directly.
+
+For the normalized one-peak grammar use \(q=2s_0^2\), padding by zeros.
+In the notation of~\eqn{affine}, \(D_a S_0=J_a S_0\) for the scalar
+letter coefficient \(J_a\) of \(J\). The entries of each column of
+\(S_0\) thus span an invariant space of dimension at most \(q\).
+Nonempty derivatives of an entry of \(T_aS_0\) lie in the corresponding
+space. Hence \(m=q+1\) suffices, including for the scalar-weighted
+initial test. A distinguishing word for this one-peak case, if it exists,
+has length strictly below \((q+1)^2 8^q q!\).
+
+\subsection{Exact peak decomposition}
+
+For \(0\le i\le h\), write \(H_i\) for balanced paths with exactly
+\(i\) peaks. A primitive starts with a push and ends at its matching
+pop. For \(i\ge1\) let \(P_i\) describe primitives of \(i\) peaks,
+and \(T_i\) a primitive of \(i\) peaks followed by any number of stays.
+The entrywise rules are
+\[
+\begin{aligned}
+ H_0 &= I+JH_0,\\
+ P_1 &= \sum_g U_g(H_0+H_1)V_g,\\
+ P_i &= \sum_g U_g H_i V_g &&(2\le i\le h),\\
+ T_i &= P_i+T_i J &&(1\le i\le h),\\
+ H_i &= JH_i+T_i+\sum_{j=1}^{i-1}P_j H_{i-j} &&(1\le i\le h).
+\end{aligned}
+\]
+At bottom sum the desired initial-to-final entries through level \(h\).
+To verify the rules, remove a leading stay if present. Otherwise the
+first matched return completes the first primitive. Wrapping a flat
+interior creates one peak. A nonflat interior starts with a positive
+change and ends with a negative one, so wrapping preserves its peak
+count. If the suffix after the return has a further peak, all intervening
+stays belong to that suffix. Otherwise they belong to \(T_i\), where
+the last stay is removed first. This specifies every silent stay
+uniquely. Induction gives a weight-preserving bijection with edge
+sequences. In particular a primitive may enclose arbitrarily many
+matched pairs around a branching point.
+
+Trim from successful starts and finals. As above, finite success
+excludes useful cycles of same-level unit rules. After contracting
+them each recursive step within a level consumes a letter. A branching
+rule splits a positive peak budget into two positive parts, so there
+are at most \(h-1\) such branchings. A flat primitive interior can occur
+at most once per peak. Before contraction each unit chain has length
+bounded by the number of variables at its level. These facts also
+give direct coefficient computation by induction on level and length.
+
+\subsection{Eliminating the two-peak variables}
+
+For bounds three and four we have \(h=2\). The last line of the grammar
+specializes to
+\[
+               H_1=JH_1+T_1,\qquad H_2=JH_2+T_2+P_1H_1 .
+\]
+Levels zero and one are linear. The only branching term at level two
+is \(P_1H_1\), a matrix product of linear entries. In particular the
+cut in this product is unmarked. Collect the same-level variables
+\(H_2,P_2,T_2\) after unit contraction in a row \(H\). Each occurrence
+has at most one letter on either side. As in Section~\ref{sec:basic},
+\[
+ \begin{aligned}
+ H&=b+HJ'+\sum_a aHT'_a,\qquad J'(e)=0,\qquad S'=(I-J')^{-1},\\
+ H(e)&=b(e),\qquad D_aH=D_a(bS')+H(T'_aS').
+ \end{aligned}
+\]
+The entries of \(J',T'_a\) are regular. The entries of \(b\) are
+finite sums of products of two linear series. The initial test on
+\(H\) has regular variable coefficients and may also have a lower-level
+linear term.
+
+Let \(\pairs\) consist of the expressions in Theorem~\ref{thm:cut}.
+It contains every linear series, and a single linear term can also
+be paired with \(1\). It is closed effectively under finite linear
+combinations, regular multiplication on either side and fixed quotients.
+For the multipliers absorb them in the outside factors. For quotients
+use the cut formulas, in particular
+\[
+ \begin{aligned}
+ D_v(LM)&=(D_vL)M+\sum_{\substack{v=xy\\y\ne e}}L(x)D_yM,\\
+ R_v(LM)&=L(R_v M)+\sum_{\substack{v=xy\\x\ne e}}(R_x L)M(y).
+ \end{aligned}
+\]
+All the resulting factors are linear by Section~\ref{sec:basic}.
+Empty coefficients are effective. Thus the forcing \(D_a(bS')\)
+and all new constants in Proposition~\ref{prop:affine} stay in
+\(\pairs\), and only regular variable coefficients are inverted.
+After eliminating the top row we have finitely many tests of
+Theorem~\ref{thm:cut} on the original alphabet. This proves the
+three- and four-reversal cases and completes the proof of
+Theorem~\ref{thm:wpda}.
+
+\subsection{The converse reduction}
+
+Given a linear rule \(A\to u B v\), read \(u\) during the growing
+phase, silently push the letters of \(v\) in reverse order and
+continue at \(B\). Use private states and pay the rule weight once.
+On a terminal rule read its word and then pop and check the saved
+letters until the local stack is empty. The yield order is exactly
+the order of the checked input. Each successful path corresponds to
+one derivation and conversely.
+
+Choose the summand initially and run the two grammars consecutively
+with a silent transfer at the first completion. A lone linear term uses
+the second factor \(1\). Every successful run chooses exactly one cut
+and one derivation on each side. There are finitely many cuts and
+derivation pairs for a word, even if either factor can produce \(e\).
+Two such excursions have at most three reversals. If desired, encode a
+finite stack alphabet by equal-length binary blocks, using private
+states and monotone sequences of unit pushes or pops. No input markers
+are needed. Comparison with the zero machine proves the reverse
+reduction for weighted series. A sum of unambiguous factors can still
+create ambiguity through the choice of cut or summand.
+
+\section{Examples and finite checks}\label{sec:examples}
+
+\subsection{Cancellation at two different widths}
+
+Return to \(W=b\) or \(b^2\), \(D=-W(1-W)^{-1}\),
+\(P=1+aPW\) and \(Q=1+DQa\). Since \(D\) is proper and regular
+these are linear presentations. To see the cancellation directly,
+expand
+\[
+                 PQ=\sum_{i,j\ge0}a^iW^iD^j a^j .
+\]
+For \(i,j>0\) replace \(W^iD^j\) by
+\(W^iD^{j-1}+W^{i-1}D^j\) using \(WD=W+D\).
+The two sums are \((PQ-Q)a\) and \(a(PQ-P)\), respectively.
+The axes contribute \(P+Q-1\), subtracting the common origin once.
+Consequently the independently specified linear series
+\[
+                  Z=aZ+Za+P-aP+Q-Qa-1
+\]
+equals \(PQ\), by uniqueness at each length. The orders of
+\(D_{a^n}P=PW^n\) and \(R_{a^n}Q=D^nQ\) both equal \(n|W|\).
+The invertible change of letters \(a\mapsto a+b,\ b\mapsto b\)
+gives a further form of both identities in every characteristic.
+
+For \(F=PQ-Z\) use the family \(D_{a^n}F\). Reading \(a\) advances
+the index. The other checks are
+\[
+                    F(a^n)=0,\qquad D_{a^n b}F=0
+                         \qquad(n\ge0).
+\]
+One can see the regular remainder in the second test explicitly.
+Write \(m=|W|\). Since \(D_aQ=0\), we have \(D_{a^n}(PQ)=PW^nQ\).
+Applying \(D_b\) kills the \(P\)-coordinate. For \(n=0\) the result
+is \(D_bQ\), and for \(n\ge1\) it is \(b^{mn-1}Q\). Consequently
+\[
+ \sum_{n\ge0}s^n D_{a^n b}F
+    =D_bQ+s b^{m-1}(1-sW)^{-1}Q
+        -\sum_{n\ge0}s^n D_{a^n b}Z .
+\]
+The multiplier of \(Q\) is regular over \(K(s)\). The last sum is
+a weighted quotient of the independently defined linear series \(Z\).
+Thus even after the \(P\)-coordinate vanishes there is a linear
+identity to test. Adding \(Q-P\) to \(F\) preserves the first check
+and violates the second, as one sees at \(b^m a\).
+
+\subsection{Why the initial derivatives matter}
+
+Take \(W=b\) and set
+\[
+ H=bPb,\qquad U=Qb,\qquad V=Z+b(D_a Z)b,\qquad F=PQ+HU-V .
+\]
+Here \(D_aZ=PbQ\), since \(D_aQ=0\). Thus \(F=0\).
+On the head row \((P,H)\) the transfer matrices of~\eqn{affine} are
+\[
+                 A_a=\begin{pmatrix}b&0\\0&0\end{pmatrix},
+       \qquad    A_b=\begin{pmatrix}0&b\\0&0\end{pmatrix}.
+\]
+They do not commute. Use the two families of input words \(a^n\)
+and \(ba^n\). Appending \(a\) advances either index. For \(b\) take
+\(d(y)=y\) and zero right side in~\eqn{checks}, since \(A_b A_a=0\).
+The two initial tests are \(D_b F=D_b F\) across the two groups
+and \(D_{bb}F=0\). Removing \(HU\) leaves the empty-value checks
+unchanged but makes the latter derivative nonzero. In fact
+\(HU=bPbQb\) has coefficient one at \(bbb\).
+
+To isolate the role of the initial tests, keep the two products and
+add the single word \(bb\) to \(F\). This changes no head coordinates
+or empty-value tests. For \(n\ge1\) both \(D_{a^n b}(bb)\) and
+\(D_{ba^n b}(bb)\) vanish. Thus all the shifted relations still hold,
+as does the first initial test across groups. Only the second initial
+test fails, since \(D_{bb}(bb)=1\).
+
+\subsection{Scope of the computation}
+
+The accompanying program performs finite algebraic sanity checks.
+It constructs the linear recursion for \(Z\) separately
+from cut enumeration. Over \(\Fp_p(s)\) for \(p=2,5,101\) it uses
+finite weighted automata, regular unit inverses,~\eqn{erase}--\eqn{weighted}
+and affine elimination to check the indicated infinite families by
+rational identities. Its negative tests add \(Q-P\) in the first
+example and remove \(HU\) in the second. The separate \(bb\)
+perturbation was checked directly above.
+Independent integer cut sums check the two widths through length ten.
+Further finite tests cover affine coefficients, right quotients and
+transposition, and noncommuting matrix weights in~\eqn{probeproduct}.
+For the input family \((ab)^n\) the program checks the weights
+\(s\) at \(ab\) and zero at \(ba\) before testing the identity.
+
+For \(v=abb\) the two probes use \(P=2+2a+ab-ba\) and
+\(P=1+a+ab-ba\). The program compares the reversed block automaton
+with the direct products \(vP^k\), \(0\le k\le5\), on all 511 binary
+words through length eight. In characteristic two the first polynomial
+reduces to \(ab+ba\). The second retains the empty block and both
+positive block lengths.
+
+The program also compares twelve powers of \(ab-ba\) at each of
+three cyclic phases. Two separate matrix-unit checks verify
+\(u^2=v^2=0\) and \(uvu=u\) for \(u=E_{12}\), \(v=E_{21}\).
+These computations concern specific examples.
+The program implements neither the unbounded enumeration of certificates
+nor the pushdown conversion. The proof of termination is analytic.
+
+\section{Scope and open problems}\label{sec:scope}
+
+Corollary~\ref{cor:uniform} bounds the search for a sum of pairs by
+exploring the computation tree itself. It gives no direct estimate
+of the number or size of the probes, the lengths of the periodic
+blocks or the degrees of the letter relations. Can one bound the
+certificate size directly in terms of the grammar size, or place
+the decision problem in a specific complexity class for rational
+weights in binary?
+
+Equivalence remains open for general finite reversal bounds \(k\ge5\).
+Already three peaks allow a product of three linear series. In the
+peak grammar the new terms \(P_1H_2\) and \(P_2H_1\) can have
+nonlinear children nested inside matched pairs. Eliminating the highest
+linear equations leaves these children in the products. In particular,
+the inference from~\eqn{cutderivative} that \(qY\) is linear no
+longer follows. It is open how to control the resulting derivative
+spaces, or to decide zero for arbitrary rational expressions in linear
+series by this method. Equivalence for general weighted context-free
+grammars over fields and for general unambiguous context-free grammars
+also remains open.
+
+\section*{Author contributions and use of AI}
+Qian Peng and Peiwei Wu conceived the research program, shaped the framework and proof strategy, and take responsibility for the content of the paper. An AI assistant (Antigravity) contributed to proof exploration, verification scripting, and manuscript drafting.
+
+\begin{thebibliography}{99}
+\setlength{\itemsep}{.65em}
+
+\bibitem{bcnsw}
+Nikhil Balaji, Lorenzo Clemente, Klara Nosan, Mahsa Shirmohammadi,
+and James Worrell.
+\newblock \href{https://arxiv.org/abs/2304.14145}{Multiplicity problems on algebraic series and context-free grammars}.
+\newblock In \emph{LICS 2023}, pp.~1--12, 2023.
+\href{https://doi.org/10.1109/LICS56636.2023.10175707}{doi:10.1109/LICS56636.2023.10175707}.
+
+\bibitem{beeri}
+Catriel Beeri.
+\newblock An improvement on Valiant's decision procedure for equivalence of
+deterministic finite-turn pushdown machines.
+\newblock \emph{Theoretical Computer Science}, 3(3), 305--320, 1976.
+
+\bibitem{bckn}
+Alin Bostan, Arnaud Carayol, Florent Koechlin, and Cyril Nicaud.
+\newblock Weakly-unambiguous Parikh automata and their link to holonomic series.
+\newblock Extended manuscript, \href{https://arxiv.org/abs/2512.09823}{arXiv:2512.09823}, 2025.
+
+\bibitem{breuillard}
+Emmanuel Breuillard.
+\newblock \href{https://arxiv.org/pdf/2103.09089#page=5}{arXiv:2103.09089},
+Theorem~7 on nonarchimedean matrix products, 2021.
+
+\bibitem{clemente}
+Lorenzo Clemente.
+\newblock \href{https://arxiv.org/abs/2407.03638}{Weighted basic parallel processes and combinatorial enumeration}.
+\newblock In \emph{CONCUR 2024}, Article~18, 2024.
+\href{https://doi.org/10.4230/LIPIcs.CONCUR.2024.18}{doi:10.4230/LIPIcs.CONCUR.2024.18}.
+
+\bibitem{fjkw}
+Vojt\v{e}ch Forejt, Petr Jan\v{c}ar, Stefan Kiefer, and James Worrell.
+\newblock Language equivalence of probabilistic pushdown automata.
+\newblock \emph{Information and Computation}, 2014.
+
+\bibitem{hk}
+Tero Harju and Juhani Karhum\"aki.
+\newblock The equivalence problem of multitape finite automata.
+\newblock \emph{Theoretical Computer Science}, 78(2), 347--355, 1991.
+
+\bibitem{kmoww}
+Stefan Kiefer, Andrzej S. Murawski, Jo\"el Ouaknine, Bj\"orn Wachter,
+and James Worrell.
+\newblock On the Complexity of Equivalence and Minimisation for
+\(\mathbb Q\)-weighted Automata.
+\newblock \emph{Logical Methods in Computer Science}, 9(1), Article~8, 2013.
+\href{https://arxiv.org/abs/1302.2818}{arXiv:1302.2818}.
+
+\bibitem{kuich}
+Werner Kuich.
+\newblock On the multiplicity equivalence problem for context-free grammars.
+\newblock In \emph{Results and Trends in Theoretical Computer Science},
+LNCS 812, pp.~232--250. Springer, 1994.
+
+\bibitem{ks}
+Werner Kuich and Arto Salomaa.
+\newblock \emph{Semirings, Automata, Languages}.
+\newblock Springer, 1986.
+
+\bibitem{makarov}
+Vladislav Makarov.
+\newblock Why the equivalence problem for unambiguous grammars has not been
+solved back in 1966?
+\newblock \href{https://arxiv.org/abs/2212.03786}{arXiv:2212.03786}, 2022.
+
+\bibitem{one}
+Qian Peng and Peiwei Wu.
+\newblock \href{https://github.com/zxcipo753/weighted-one-counter-automata-equivalence-pspace}{Equivalence of Weighted One-Counter Automata}.
+\newblock Preprint, 2026.
+
+\bibitem{multi}
+Qian Peng and Peiwei Wu.
+\newblock \href{https://github.com/zxcipo753/field-weighted-reversal-bounded-multicounter-equivalence}{Equivalence of Field-Weighted Reversal-Bounded Multi-Counter Automata}.
+\newblock Preprint, 2026.
+
+\bibitem{piontkovski}
+Dmitri Piontkovski.
+\newblock \href{https://arxiv.org/pdf/1706.06470#page=5}{arXiv:1706.06470},
+Proposition~2.1 on normal words in graded algebras of linear growth, 2017.
+
+\bibitem{ss}
+Arto Salomaa and Matti Soittola.
+\newblock \emph{Automata-Theoretic Aspects of Formal Power Series}.
+\newblock Springer, 1978.
+
+\bibitem{senizergues}
+G\'eraud S\'enizergues.
+\newblock \(L(A)=L(B)\)? decidability results from complete formal systems.
+\newblock \emph{Theoretical Computer Science}, 251(1--2), 1--166, 2001.
+
+\bibitem{cfg}
+Spacedust9016.
+\newblock Equivalence of unambiguous linear grammars.
+\newblock \href{https://github.com/Spacedust9016/CFG1}{\emph{CFG1}}, 2026.
+
+\bibitem{valiant}
+Leslie G. Valiant.
+\newblock The equivalence problem for deterministic finite-turn pushdown automata.
+\newblock \emph{Information and Control}, 25(2), 123--133, 1974.
+
+\end{thebibliography}
+\end{document}

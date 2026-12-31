@@ -1,0 +1,27 @@
+{
+  "title": "Decidability of Equivalence for Three- and Four-Reversal Weighted Pushdown Automata over Effective Fields",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "creators": [
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485"
+    },
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669"
+    }
+  ],
+  "version": "1.0.0",
+  "publication_date": "2026-12-31",
+  "license": "cc-by-4.0",
+  "access_right": "open",
+  "description": "Equivalence of weighted pushdown automata with at most three or at most four stack-height reversals is decidable over every effective commutative field, in arbitrary characteristic. Silent transitions are allowed under finite success per word before cancellation. The proof reduces equivalence to testing whether a linear series plus a finite sum of products of two linear series vanishes, with each product summing over every cut of the input. After regular dependencies among the right factors are removed, vanishing forces linear growth of the space spanned by the left-factor rows obtained from prefixes of bounded length. Finite-state suffix weights detect these rows. Families of words with one repeated block then give derivative identities verifiable by linear elimination over a rational function field. The decision procedure terminates without an explicit complexity upper bound.",
+  "keywords": [
+    "weighted pushdown automata",
+    "equivalence",
+    "height reversals",
+    "formal power series",
+    "linear grammars"
+  ]
+}
