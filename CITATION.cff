@@ -1,5 +1,5 @@
 cff-version: "1.2.0"
-message: "Please cite the preprint and its companion verification program using the authors and title below."
+message: "Please cite the preprint, its Lean 4 formalization archive, or its companion verification program using the authors and title below."
 type: software
 title: "Equivalence of Weighted Pushdown Automata with Bounded Height Reversals"
 authors:
@@ -10,7 +10,7 @@ authors:
   - family-names: Wu
     given-names: Peiwei
     orcid: "https://orcid.org/0009-0008-3096-1669"
-version: "1.1.0"
+version: "1.1.1"
 date-released: "2026-12-31"
 repository-code: "https://github.com/zxcipo753/weighted-pushdown-automata-three-four-reversals-equivalence"
 license: CC-BY-4.0

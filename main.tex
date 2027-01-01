@@ -1951,8 +1951,13 @@ why nilpotence of the generators alone would be insufficient in
 Appendix~\ref{app:nilpotent}. The finite test ranges impose no cutoff
 on either decision theorem.
 
+\section*{Formalization}
+The accompanying Lean~4 archive
+\begin{center}\small\texttt{weighted-pushdown-automata-bounded-height-reversals-lean4-v111.tar.gz}\end{center}
+formalizes all ten numbered results of this manuscript (Theorems~\ref{thm:main} and~\ref{thm:series}, Lemmas~\ref{lem:intersection}--\ref{lem:module}, and Proposition~\ref{prop:peaks}) in Lean~4.35.0 against Mathlib, checked independently by Lean's kernel checker, \texttt{leanchecker-paranoid}, and \texttt{nanoda\_bin} under the standard foundational axioms (\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}). In Theorem~\ref{thm:main}, automata are encoded over finite input alphabets, control states, stack symbols, and choice identifiers via the total Boolean decision procedure \texttt{WPDA.Stack.equivalent}. In Lemma~\ref{lem:family}, \texttt{WPDA.Direct.indexed\_algebra} works directly with matrix representatives for fractions, while the division-ring formulation \texttt{WPDA.Direct.indexed\_division} is proved conditionally under the explicit single-expression representation interface \texttt{Direct.MatrixModel} rather than constructing an abstract skew field of fractions inside Lean. Unnumbered remarks and computational examples remain outside the formalization, and no Lean proof depends on \texttt{verify.py}.
+
 \section*{Author contributions and use of AI}
-Qian Peng and Peiwei Wu conceived the research program, formulated the algorithmic framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
+Qian Peng and Peiwei Wu conceived the research program, formulated the algorithmic framework and proof strategy, reviewed and revised the manuscript and the Lean 4 formalization scope, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, Lean 4 formalization, verification scripting, and manuscript drafting.
 
 \clearpage
 \appendix

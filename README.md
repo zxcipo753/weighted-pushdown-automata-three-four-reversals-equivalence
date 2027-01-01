@@ -1,10 +1,10 @@
 # Equivalence of Weighted Pushdown Automata with Bounded Height Reversals
 
-**Qian Peng and Peiwei Wu** · Version 1.1.0 · First released 2026-12-31
+**Qian Peng and Peiwei Wu** · Version 1.1.1 · First released 2026-12-31
 
 [Read the preprint](main.pdf) · [Zenodo collection](https://doi.org/10.5281/zenodo.25847955) · [Repository](https://github.com/zxcipo753/weighted-pushdown-automata-three-four-reversals-equivalence)
 
-The [original release (v1 DOI 10.5281/zenodo.25847956)](https://doi.org/10.5281/zenodo.25847956) covered up to four reversals. This version treats every supplied finite bound.
+The [original release (v1 DOI 10.5281/zenodo.25847956)](https://doi.org/10.5281/zenodo.25847956) covered up to four reversals. Version 1.1.0 (`10.5281/zenodo.25854318`) extended decidability to every supplied finite bound; version 1.1.1 attaches the accompanying Lean 4 formalization archive (`weighted-pushdown-automata-bounded-height-reversals-lean4-v111.tar.gz`) without altering any numbered mathematical statement.
 
 Qian Peng is the corresponding author. [Email Qian Peng](mailto:qianpeng@student.unimelb.edu.au)
 
@@ -15,6 +15,10 @@ Theorem A gives a single algorithm for deciding equivalence of two one-way weigh
 The proof uses a first-return decomposition with at most $\lceil k/2\rceil$ peaks. A split between excursions is unmarked, so the coefficient of a word sums over every possible cut. Theorem B decides zero for a hierarchy alternating linear grammar systems with closure under sums, products and inverses at nonzero constant terms. The proof reduces the verification of a finite collection of derivative identities to the preceding level.
 
 The algorithm has no explicit complexity bound. The argument leaves unrestricted weighted and unambiguous context-free grammar equivalence open. The grammar $S \to e \mid aSbS$ illustrates why the hierarchy cannot cover every unambiguous series.
+
+## Formalization
+
+The accompanying Lean 4 archive `weighted-pushdown-automata-bounded-height-reversals-lean4-v111.tar.gz` (distributed separately under the MIT License for its original Lean 4 sources and verification scripts) formalizes all ten numbered results of the manuscript in Lean 4.35.0 against Mathlib, replayed independently and checked by Lean's kernel checker, `leanchecker-paranoid`, and `nanoda_bin` under the standard foundational axioms (`propext`, `Classical.choice`, and `Quot.sound`). Theorem A is formalized over finite machine encodings via the total decision procedure `WPDA.Stack.equivalent`. For Lemma 4, `WPDA.Direct.indexed_algebra` uses matrix representatives for fractions while `WPDA.Direct.indexed_division` is conditional on `Direct.MatrixModel` rather than constructing an abstract skew field of fractions inside Lean. Unnumbered remarks and `verify.py` remain outside Lean.
 
 ## Reading guide
 
@@ -62,4 +66,4 @@ The program checks these examples. It does not implement a general equivalence s
 
 ## Release files and license
 
-`main.tex` and `main.pdf` contain the preprint. `verify.py` is the standalone test suite. `CITATION.cff` describes the accompanying software and `.zenodo.json` describes the preprint. `SHA256SUMS.txt` lists digests of the seven other files, including this README and the unchanged [CC BY 4.0 license](LICENSE).
+`main.tex` and `main.pdf` contain the preprint. `verify.py` is the standalone test suite. `CITATION.cff` describes the accompanying software and `.zenodo.json` describes the preprint. `SHA256SUMS.txt` lists digests of the six release files (`CITATION.cff`, `LICENSE`, `README.md`, `main.pdf`, `main.tex`, and `verify.py`). The manuscript and `verify.py` are distributed under [CC BY 4.0](LICENSE); the accompanying Lean 4 archive carries its own MIT License.
