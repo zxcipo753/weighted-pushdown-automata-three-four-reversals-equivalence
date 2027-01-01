@@ -67,3 +67,7 @@ The program checks these examples. It does not implement a general equivalence s
 ## Release files and license
 
 `main.tex` and `main.pdf` contain the preprint. `verify.py` is the standalone test suite. `CITATION.cff` describes the accompanying software and `.zenodo.json` describes the preprint. `SHA256SUMS.txt` lists digests of the six release files (`CITATION.cff`, `LICENSE`, `README.md`, `main.pdf`, `main.tex`, and `verify.py`). The manuscript and `verify.py` are distributed under [CC BY 4.0](LICENSE); the accompanying Lean 4 archive carries its own MIT License.
+
+## AI Disclosure
+
+Qian Peng and Peiwei Wu conceived the research program, formulated the algorithmic framework and proof strategy, reviewed and revised the manuscript and the Lean 4 formalization scope, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, Lean 4 formalization, verification scripting, and manuscript drafting.
