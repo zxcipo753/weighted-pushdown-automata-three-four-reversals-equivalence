@@ -19,11 +19,11 @@
       "orcid": "0009-0009-2486-2485"
     }
   ],
-  "version": "1.1.1",
+  "version": "1.1.2",
   "publication_date": "2026-12-31",
   "license": "cc-by-4.0",
   "access_right": "open",
-  "description": "First released on 2026-12-31 as \"Decidability of Equivalence for Three- and Four-Reversal Weighted Pushdown Automata over Effective Fields\" (v1 DOI: 10.5281/zenodo.25847956). Version 1.0.0 established equivalence decidability for weighted pushdown automata with at most four height reversals; version 1.1.0 extended the decidability theorem uniformly to every finite height-reversal bound k >= 0 over arbitrary effective commutative fields of any characteristic; version 1.1.1 adds the accompanying Lean 4 formalization archive covering all ten numbered results of the manuscript (using finite machine encodings for Theorem A, matrix representatives for Lemma 4, and the explicit MatrixModel interface for the division-ring formulation; unnumbered remarks and verify.py remain outside Lean).\n\nWe prove that equivalence of one-way weighted pushdown automata over any effective commutative field is decidable uniformly in the finite bound on stack-height reversals. The algorithm works in every characteristic. We allow silent transitions and require finitely many successful runs on each word before cancellation. A first-return decomposition groups balanced paths by their number of peaks. Each new peak count introduces a linear system whose forcing terms are products of series from lower levels. The input carries no mark identifying the cut between factors, and different cuts can cancel. We prove a zero test for the larger hierarchy obtained by alternating linear grammar systems with closure under sums, products and inversion at a nonzero constant term. Independent variables in the gaps of a word let us recover lower-level presentations from division-ring identities. After eliminating dependencies in a zero relation, the leading coordinates reached by prefixes of length at most n span a space of dimension O(n+1), even when an inverse allows repeated returns to a factor. This bound yields finite families of derivative identities that can be checked one level lower. Searching simultaneously for such a certificate and for a distinguishing word proves termination. We obtain no explicit complexity bound.",
+  "description": "First released on 2026-12-31 as \"Decidability of Equivalence for Three- and Four-Reversal Weighted Pushdown Automata over Effective Fields\" (v1 DOI: 10.5281/zenodo.25847956). Version 1.0.0 covered at most four height reversals. Version 1.1.0 (DOI: 10.5281/zenodo.25854318) extended decidability uniformly to every supplied finite bound k >= 0 over effective commutative fields in any characteristic. Version 1.1.1 (DOI: 10.5281/zenodo.25890966) added the accompanying Lean 4 archive for the ten numbered results. Version 1.1.2 (2027-01-02) clarifies the exposition across the proof sections and updates the accompanying Lean 4 archive (weighted-pushdown-automata-bounded-height-reversals-lean4-v112.tar.gz) to match the revised manuscript without changing the numbered mathematical statements.\n\nWe give a single algorithm for deciding equivalence of one-way weighted pushdown automata over any effective commutative field, in every characteristic. The input includes a finite bound on stack-height reversals. Silent moves are allowed, with finitely many successful runs per word before cancellation. A first-return decomposition groups balanced paths by their number of peaks. Each peak count gives a linear system whose forcing terms include products of lower-level series. The input does not mark the cuts between factors, so contributions from different cuts can cancel. We prove a zero test for the hierarchy obtained by alternating linear grammar systems with closure under sums, products and inversion at a nonzero constant term. Independent variables in the gaps of a word recover lower-level presentations from division-ring identities. Once dependencies in a fixed zero relation have been eliminated, the leading coordinates reached by prefixes of length at most n span a space of dimension O(n+1), even when an inverse allows repeated returns to a factor. This bound yields finite certificates of derivative identities checkable one level lower. Searching concurrently for a certificate and a distinguishing word decides equivalence without an explicit complexity bound.\n\nTheorem A uses the total decision procedure WPDA.Stack.equivalent on finite machine encodings. For Lemma 4, WPDA.Direct.indexed_algebra uses matrix representatives for fractions. The division-ring formulation WPDA.Direct.indexed_division assumes the explicit Direct.MatrixModel interface. Unnumbered remarks, computational examples and verify.py are outside the formalization.",
   "keywords": [
     "weighted pushdown automata",
     "equivalence",
@@ -34,14 +34,17 @@
   ],
   "related_identifiers": [
     {
-      "identifier": "10.5281/zenodo.25854318",
+      "identifier": "10.5281/zenodo.25890966",
       "relation": "isNewVersionOf",
       "scheme": "doi"
     },
     {
       "identifier": "https://github.com/zxcipo753/weighted-pushdown-automata-three-four-reversals-equivalence",
       "relation": "isSupplementedBy",
-      "scheme": "url"
+      "scheme": "url",
+      "resource_type": "software"
     }
-  ]
+  ],
+  "language": "eng",
+  "notes": "Qian Peng is the sole corresponding author (qianpeng@student.unimelb.edu.au)."
 }
